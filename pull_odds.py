@@ -1,6 +1,6 @@
 """Pull live NFL game lines and save them.
 
-Run:  python pull_odds.py           (costs 6 credits)
+Run:  python pull_odds.py           (costs 3 credits)
       python pull_odds.py --force   (pull again even if there was a pull in the last 12 hours)
 
 The key is added by the cloud environment's network secret, so it never appears here.
@@ -15,7 +15,8 @@ from saving import new_file, read, write
 
 FOLDER = Path(__file__).parent / "data" / "odds" / "game_lines"
 MARKETS = ["h2h", "spreads", "totals"]  # moneyline, spread, total
-REGIONS = ["us", "eu"]                  # FanDuel is in us, Pinnacle is in eu
+# Naming up to 10 books costs the same as one region. Pinnacle, Betfair and Matchbook are from the EU region.
+BOOKS = ["fanduel", "pinnacle", "betfair_ex_eu", "matchbook", "betonlineag", "lowvig", "draftkings", "betmgm", "novig", "prophetx"]
 MIN_HOURS_BETWEEN_PULLS = 12
 
 
@@ -32,11 +33,11 @@ def age_hours(pulled_at):
 
 
 def pull():
-    cost = len(MARKETS) * len(REGIONS)
+    cost = len(MARKETS)
     print(f"This pull costs {cost} credits.")
     reply = requests.get(
         "https://api.the-odds-api.com/v4/sports/americanfootball_nfl/odds/",
-        params={"regions": ",".join(REGIONS), "markets": ",".join(MARKETS), "oddsFormat": "american"},
+        params={"bookmakers": ",".join(BOOKS), "markets": ",".join(MARKETS), "oddsFormat": "american"},
         timeout=60,
     )
     now = datetime.now(timezone.utc).replace(microsecond=0)
@@ -60,5 +61,5 @@ if __name__ == "__main__":
     if pulls and "--force" not in sys.argv:
         hours = age_hours(load_pull(pulls[-1])["pulled_at"])
         if hours < MIN_HOURS_BETWEEN_PULLS:
-            raise SystemExit(f"Last pull was {hours:.1f} hours ago. Use --force to spend 6 more credits.")
+            raise SystemExit(f"Last pull was {hours:.1f} hours ago. Use --force to spend 3 more credits.")
     pull()

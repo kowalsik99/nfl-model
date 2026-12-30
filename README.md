@@ -7,10 +7,12 @@ A personal NFL betting model. It looks for bets where FanDuel's price is better 
 The odds key is saved as a network secret for api.the-odds-api.com (header `x-api-key`) in the Claude cloud environment, so it is never in this code.
 
 ## Use
-1. `python pull_odds.py`: pull and save live lines (6 credits)
+1. `python pull_odds.py`: pull and save live lines (3 credits)
 2. `python compare_prices.py`: compare FanDuel with the sharp books and the game model (free)
+3. `python pull_props.py`: show the cost of a prop pull. Add `--go` to spend the credits (5 a game)
+4. `python compare_props.py`: compare FanDuel's props with the other books (free)
 
-`python predict_week.py` shows the model's numbers for this week. `python backtest.py final` reruns the test on past seasons.
+`python predict_week.py` shows the model's numbers for this week. `python backtest.py final` reruns the test on past seasons. `python backtest_props.py final` does the same for player projections.
 
 `python key_numbers.py` relearns the key-number table. `python -m pytest` runs the tests.
 

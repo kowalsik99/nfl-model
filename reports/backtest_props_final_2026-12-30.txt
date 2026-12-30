@@ -1,0 +1,22 @@
+Seasons 2022-2026
+
+AVERAGE MISS (lower is better)
+  pass_yds: model 57.89, last-5 average 68.38, better by 10.49 (margin of error 1.46, 2654 games)
+  rush_yds: model 19.76, last-5 average 20.99, better by 1.23 (margin of error 0.21, 8438 games)
+  rec_yds: model 19.92, last-5 average 21.14, better by 1.21 (margin of error 0.13, 18855 games)
+  receptions: model 1.54, last-5 average 1.62, better by 0.08 (margin of error 0.01, 17286 games)
+
+ARE THE CHANCES HONEST? (said -> happened, at lines from low to high)
+  pass_yds: 89.2% -> 89.0%, 74.2% -> 73.2%, 49.9% -> 49.5%, 21.2% -> 20.0%
+  rush_yds: 59.6% -> 60.5%, 49.3% -> 50.0%, 40.0% -> 40.3%, 29.9% -> 29.7%
+  rec_yds: 55.9% -> 57.6%, 46.9% -> 48.5%, 38.7% -> 40.2%, 30.0% -> 31.0%
+  receptions: 65.5% -> 68.0%, 53.0% -> 54.8%, 43.4% -> 44.9%, 32.1% -> 33.0%
+
+ANYTIME TOUCHDOWN (said -> happened)
+  6.1% -> 5.6% (13765 player games)
+  14.4% -> 14.3% (10146 player games)
+  24.6% -> 27.5% (5229 player games)
+  34.3% -> 37.3% (2768 player games)
+  44.3% -> 43.9% (1141 player games)
+  56.2% -> 56.4% (617 player games)
+  error score: model 0.3893, position average only 0.4415 (lower is better)

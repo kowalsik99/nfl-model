@@ -3,7 +3,7 @@
 _Last updated: 2026-12-30 (UTC)_
 
 ## Where we are
-**Step 2 (game model) is built and shown to the owner. WAIT for their OK before starting step 3.** The owner approved step 1 on 2026-12-30.
+**Step 3 (player props) is built and shown to the owner. WAIT for their OK, then build the weekly report and pick tracking.** The owner approved steps 1 and 2 on 2026-12-30.
 
 - [x] 0.1 Instructions saved as CLAUDE.md, progress file created, pushed to main
 - [x] 0.2 Environment allows api.the-odds-api.com and api.weather.gov
@@ -33,10 +33,18 @@ _Last updated: 2026-12-30 (UTC)_
 - On 2026-12-30 the week 17 injury report was not in the data yet, and the starting QBs of NO, NE, PIT, ARI and PHI were not confirmed.
 - The nflverse schedule file lacks weather for many 2022+ games, so gaps are filled from the play-by-play notes.
 
+## Step 3: what was built
+- `pull_props.py` shows the cost first and spends only with `--go`. 5 credits a game. It keeps 60 credits in reserve.
+- `player_model.py` projects usage, then production. `backtest_props.py` tests it.
+- `compare_props.py` compares FanDuel with the other books. The player model has 0% weight in the price; it only says whether it agrees.
+- Test, 2022 on: beats a last-5-game average in all four stats, chances mostly within 2 points. This does NOT show it beats the books: past prop prices are not free.
+- Saved so far for week 17: Ravens-Bengals and Texans-Packers. The other 14 games are not pulled yet.
+- On 2026-12-30 an early version overwrote the first Ravens-Bengals pull (5 credits lost). Fixed in `saving.py`, with a test.
+
 ## Credit budget (500 a month)
-- Game lines: 3 markets x 2 regions (us + eu) = 6 credits a pull. Every day for 30 days = 180.
-- Props: 5 markets x 1 region = 5 credits a game. 16 games = 80 a week, about 340 a month.
-- Together about 520, slightly over. Plan: skip game-line pulls on one or two quiet days a week, or skip props for some games.
+- Naming 10 books costs the same as one region, so game lines should cost 3 credits a pull instead of 6. CHECK this on the next pull: it is proven for props but not yet run for game lines.
+- Game lines daily: about 90 a month. Props weekly: 5 credits a game, about 340 a month. Together about 430.
+- Unknown: which day the 500 credits reset.
 
 **Repository privacy:** owner decided on 2026-12-30 to make it private. Claude's session is blocked from changing this, so the owner has to do it in GitHub settings. Still public at last check. Confirm it is private before saving any prices or picks.
 
@@ -44,9 +52,10 @@ _Last updated: 2026-12-30 (UTC)_
 
 ## Next steps after setup
 - [x] Step 1: price comparison (owner approved 2026-12-30)
-- [x] Step 2: game model built and tested 2026-12-30 (owner's OK still needed)
-- [ ] Step 3: player props
-- [ ] Weekly report and tracking
+- [x] Step 2: game model built and tested 2026-12-30 (owner approved 2026-12-30)
+- [x] Step 3: player props built and tested 2026-12-30 (owner's OK still needed)
+- [ ] Weekly report (List A and List B), pick log, grading and closing-line tracking. Nothing is logged yet. Remind the owner about repository privacy before the first logged pick.
+- [ ] Pull the other week 17 props after the final injury reports (14 games, about 70 credits, already approved as part of the 80)
 
 ## Start of every session
 1. `pip install -r requirements.txt`

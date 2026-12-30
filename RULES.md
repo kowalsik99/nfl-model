@@ -69,3 +69,23 @@ Written 2026-12-30, before looking at any player projection result from 2022 or 
 - Touchdowns: FanDuel's price must also be at least as good as every other ordinary book's.
 - An edge of 10% or more gets a warning, because it usually means news or a stale line.
 - The player model gets 0% weight in the price until saved prices prove it deserves more. Each flag says whether the model agrees, and that gets tracked.
+
+## Changes made after seeing the first prop prices (2026-12-30, before any results)
+Both make the touchdown rule stricter:
+- An exchange counts only if the gap between its yes and no prices is 15% or less of the chance itself. The fair chance is the middle of that gap.
+- No touchdown bets below a 10% chance.
+
+# Result of the player projection test (run once, 2026-12-30)
+
+2022 through week 16 of 2026. Full output: `reports/backtest_props_final_2026-12-30.txt`
+
+| Average miss | Model | Last-5 average |
+|---|---|---|
+| Passing yards | 57.89 | 68.38 |
+| Rushing yards | 19.76 | 20.99 |
+| Receiving yards | 19.92 | 21.14 |
+| Receptions | 1.54 | 1.62 |
+
+- The model beat the last-5 average in all four by more than the margin of error.
+- The chances were mostly within 2 points of what happened. Exceptions: touchdown chances between 20% and 40% ran about 3 points too low, and catches at low lines ran 2.5 points too low.
+- **This shows the projections are sensible. It does not show they beat a sportsbook.** Beating a last-5 average is a low bar, and there are no free past prop prices to test against.
