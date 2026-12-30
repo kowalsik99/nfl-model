@@ -3,7 +3,7 @@
 _Last updated: 2026-12-30 (UTC)_
 
 ## Where we are
-**Step 1 (price comparison) is built and shown to the owner. WAIT for their OK before starting step 2.**
+**Step 2 (game model) is in progress.** The owner approved step 1 on 2026-12-30.
 
 - [x] 0.1 Instructions saved as CLAUDE.md, progress file created, pushed to main
 - [x] 0.2 Environment allows api.the-odds-api.com and api.weather.gov
@@ -34,7 +34,7 @@ _Last updated: 2026-12-30 (UTC)_
 **Sharing:** owner wants to share the results with a couple of people. The odds key must never be shared.
 
 ## Next steps after setup
-- [x] Step 1: price comparison built 2026-12-30 (owner's OK still needed)
+- [x] Step 1: price comparison (owner approved 2026-12-30)
 - [ ] Step 2: game model
 - [ ] Step 3: player props
 - [ ] Weekly report and tracking
