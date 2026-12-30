@@ -1,0 +1,12 @@
+# never commit keys or local settings
+.env
+.env.*
+*.key
+.claude/settings.local.json
+# python leftovers
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+# large downloads that can be fetched again for free
+cache/
