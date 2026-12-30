@@ -222,5 +222,22 @@ def projection_from_price(line, fair_over, table):
     return (low + high) / 2
 
 
-def past_rows():
-    return history_rows(load("player_games"), game_table())
+BLANK = ["offense_pct", "attempts", "passing_yards", "carries", "rushing_yards", "targets", "receptions", "receiving_yards",
+         "rushing_tds", "receiving_tds", "near_carry", "near_target"]
+
+
+def expected_players(players, games, season, week, out=(), extra=None):
+    """Who should play this week, known beforehand: anyone who played in his team's latest game or is
+    in `extra` (a table of players the books list), minus those ruled out, with one quarterback per team."""
+    before = players.with_columns(pl.col("team").replace(MOVED)).filter(
+        pl.col("season") * 100 + pl.col("week") < season * 100 + week)
+    last = before.group_by("team").agg(pl.struct("season", "week").max().alias("last"))
+    people = (before.with_columns(pl.struct("season", "week").alias("last")).join(last, on=["team", "last"])
+              .select("team", "gsis_id", "name", "position"))
+    if extra is not None and extra.height:  # the books' list also settles which team a player is on now
+        people = pl.concat([extra.select(people.columns), people.join(extra, on="gsis_id", how="anti")])
+    now = games.filter((pl.col("season") == season) & (pl.col("week") == week)).select("game_id", "season", "week", "team", "starter")
+    people = people.join(now, on="team").filter(~pl.col("gsis_id").is_in(list(out)))
+    people = people.filter((pl.col("position") != "QB") | (pl.col("gsis_id") == pl.col("starter"))).unique("gsis_id")
+    return people.with_columns(pl.lit(None, dtype=players[c].dtype).alias(c) for c in BLANK).select(
+        pl.col(c).cast(players[c].dtype) for c in players.columns)

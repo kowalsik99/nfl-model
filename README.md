@@ -12,7 +12,7 @@ The odds key is saved as a network secret for api.the-odds-api.com (header `x-ap
 3. `python pull_props.py`: show the cost of a prop pull. Add `--go` to spend the credits (5 a game)
 4. `python compare_props.py`: compare FanDuel's props with the other books (free)
 
-`python predict_week.py` shows the model's numbers for this week. `python backtest.py final` reruns the test on past seasons. `python backtest_props.py final` does the same for player projections.
+`python predict_week.py` shows the model's numbers for this week. `python backtest.py final` reruns the test on past seasons. `python backtest_props.py final` does the same for player projections, and `python replay_props.py` checks that the live version matches.
 
 `python key_numbers.py` relearns the key-number table. `python -m pytest` runs the tests.
 

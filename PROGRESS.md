@@ -38,6 +38,8 @@ _Last updated: 2026-12-30 (UTC)_
 - `player_model.py` projects usage, then production. `backtest_props.py` tests it.
 - `compare_props.py` compares FanDuel with the other books. The player model has 0% weight in the price; it only says whether it agrees.
 - Test, 2022 on: beats a last-5-game average in all four stats, chances mostly within 2 points. This does NOT show it beats the books: past prop prices are not free.
+- `replay_props.py` replays past weeks exactly as they would run live. It exists because the first live version listed too many players per team and projected about 19% too low. After the fix, weeks 5-16 of 2026: receiving yards projected 31.2, actual 31.2. Rushing barely beats a last-5 average live (21.04 against 21.33).
+- In the first two games the books were still about 15% higher than the model on receiving yards. Watch this as more games are pulled.
 - Saved so far for week 17: Ravens-Bengals and Texans-Packers. The other 14 games are not pulled yet.
 - On 2026-12-30 an early version overwrote the first Ravens-Bengals pull (5 credits lost). Fixed in `saving.py`, with a test.
 

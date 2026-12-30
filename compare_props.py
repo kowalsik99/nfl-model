@@ -13,7 +13,7 @@ import polars as pl
 from compare_prices import MAX_HOLD, OLD_AFTER_HOURS, eastern, money, parse
 from nfl_data import current_season, load, refresh_if_old
 from odds_math import edge, hold, implied, no_vig_power, price_for_edge, to_decimal, worst_price
-from player_model import MOVED, STATS, PlayerModel, chance_over, game_table, history_rows, projection_from_price
+from player_model import MOVED, STATS, PlayerModel, chance_over, expected_players, game_table, history_rows, projection_from_price
 from pull_props import FOLDER
 from saving import read
 
@@ -151,29 +151,27 @@ def model_views(pulls):
     roster = nfl.load_rosters([season]).filter(pl.col("position").is_in(["QB", "RB", "FB", "WR", "TE"]) & pl.col("gsis_id").is_not_null())
     out = set(load("injuries").filter((pl.col("season") == season) & (pl.col("week") == week)
                                       & pl.col("report_status").is_in(["Out", "Doubtful"]))["gsis_id"])
-    listed = {plain(o["description"]) for g in pulls for b in g["bookmakers"] for m in b["markets"] for o in m["outcomes"]}
+    listed = {plain(o["description"]) for g in pulls for b in g["bookmakers"] for m in b["markets"]
+              if m["key"] in MARKETS for o in m["outcomes"]}
     passers = {plain(o["description"]) for g in pulls for b in g["bookmakers"] for m in b["markets"] if m["key"] == "player_pass_yds" for o in m["outcomes"]}
-    recent = set(load("player_games").filter((pl.col("season") == season) & (pl.col("week") >= week - 5))["gsis_id"])
-    old = load("player_games")
-    rows, notes = [], []
+    old, notes, extra = load("player_games"), [], []
+    gone = set(roster.filter(pl.col("status") != "ACT")["gsis_id"])
     for r in roster.iter_rows(named=True):
-        name = plain(r["full_name"])
-        if r["gsis_id"] in out or not (name in listed or (r["status"] == "ACT" and r["gsis_id"] in recent)):
-            continue
-        team = MOVED.get(r["team"], r["team"])
+        name, team = plain(r["full_name"]), MOVED.get(r["team"], r["team"])
         g = ahead.filter((pl.col("home_team") == team) | (pl.col("away_team") == team))
-        if g.height:
-            rows.append({"game_id": g["game_id"][0], "season": season, "week": week, "team": team, "gsis_id": r["gsis_id"],
-                         "name": r["full_name"], "position": {"FB": "RB"}.get(r["position"], r["position"])})
-            if name in passers:  # books only post passing yards for the expected starter
-                side = "home" if g["home_team"][0] == team else "away"
-                if g[f"{side}_qb_id"][0] != r["gsis_id"]:
-                    notes.append(f"{team}: the schedule lists {g[f'{side}_qb_name'][0]}, but books post {r['full_name']} as the passer. Using {r['full_name']}.")
-                    schedule = schedule.with_columns(pl.when(pl.col("game_id") == g["game_id"][0]).then(pl.lit(r["gsis_id"]))
-                                                     .otherwise(pl.col(f"{side}_qb_id")).alias(f"{side}_qb_id"))
-    live = pl.DataFrame(rows).with_columns(pl.lit(None, dtype=old[c].dtype).alias(c) for c in old.columns if c not in rows[0]).cast(
-        {c: old[c].dtype for c in old.columns}).select(old.columns).unique("gsis_id")
-    everything = history_rows(pl.concat([old, live]), game_table(schedule))
+        if name not in listed or r["status"] != "ACT" or not g.height:
+            continue
+        extra.append({"team": team, "gsis_id": r["gsis_id"], "name": r["full_name"],
+                      "position": {"FB": "RB"}.get(r["position"], r["position"])})
+        if name in passers:  # books only post passing yards for the expected starter
+            side = "home" if g["home_team"][0] == team else "away"
+            if g[f"{side}_qb_id"][0] != r["gsis_id"]:
+                notes.append(f"{team}: the schedule lists {g[f'{side}_qb_name'][0]}, but books post {r['full_name']} as the passer. Using {r['full_name']}.")
+                schedule = schedule.with_columns(pl.when(pl.col("game_id") == g["game_id"][0]).then(pl.lit(r["gsis_id"]))
+                                                 .otherwise(pl.col(f"{side}_qb_id")).alias(f"{side}_qb_id"))
+    table = game_table(schedule)
+    live = expected_players(old, table, season, week, out | gone, pl.DataFrame(extra) if extra else None)
+    everything = history_rows(pl.concat([old, live]), table)
     model = PlayerModel(everything)
     now = everything.filter(pl.col("touchdowns").is_null())
     view = {}
