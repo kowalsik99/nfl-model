@@ -1,4 +1,4 @@
-<!-- Note for Claude: read PROGRESS.md first. It says which steps below are already done. Everything under this line is the owner's instructions, saved word for word. -->
+<!-- Note for Claude: read PROGRESS.md first. It says which steps below are already done. The odds key is NOT in an ODDS_API_KEY variable: it is a network secret added automatically to requests to api.the-odds-api.com, so send requests without a key. Everything under this line is the owner's instructions, saved word for word. -->
 
 Build me a personal NFL betting model in Python that I can rerun every week. I'm on my phone in a Claude Code cloud session and I'm not a programmer. Do the work yourself where you can. When you need me, give me one step at a time in plain English and wait for me to finish. I know the risks of betting, so skip the warnings, but be blunt about whether the model works.
 

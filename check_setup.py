@@ -1,9 +1,8 @@
 """Simple pass/fail check of everything the model depends on.
 
 Run:  python check_setup.py
-Uses 0 Odds API credits. Never prints the API key.
+Uses 0 Odds API credits. The API key is never visible to this code.
 """
-import os
 import subprocess
 import sys
 
@@ -39,18 +38,17 @@ def nfl_stats():
 
 
 def odds_key():
-    key = os.environ.get("ODDS_API_KEY", "").strip()
-    if not key:
-        raise RuntimeError("ODDS_API_KEY is not set in this session")
+    # The key is saved as a "network secret" in the cloud environment settings.
+    # It is added to requests to the odds site automatically, so this code never sees it.
     # The sports list is free: it costs 0 credits.
-    reply = requests.get(
-        "https://api.the-odds-api.com/v4/sports/", params={"apiKey": key}, timeout=30
-    )
+    reply = requests.get("https://api.the-odds-api.com/v4/sports/", timeout=30)
     if reply.status_code != 200:
-        raise RuntimeError(f"the odds site answered with code {reply.status_code}")
-    active = any(s["key"] == "americanfootball_nfl" for s in reply.json())
+        code = reply.json().get("error_code", "") if "json" in reply.headers.get("content-type", "") else ""
+        raise RuntimeError(f"the odds site answered with code {reply.status_code} {code}")
+    active = any(sport["key"] == "americanfootball_nfl" for sport in reply.json())
     left = reply.headers.get("x-requests-remaining", "unknown")
-    return f"key accepted, NFL listed: {active}, credits left: {left}"
+    used = reply.headers.get("x-requests-used", "unknown")
+    return f"key accepted, NFL listed: {active}, credits left: {left} (used: {used})"
 
 
 def weather():
