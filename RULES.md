@@ -48,3 +48,24 @@ Written 2026-12-30, before looking at any result from 2022 or later.
 - 2018 through week 16 of 2026: model misses the margin by 10.07, market by 9.77.
 
 The 2022+ seasons are now used up as a clean test. Any later change can only be judged on new games.
+
+# Player prop rules
+
+Written 2026-12-30, before looking at any player projection result from 2022 or later, and before comparing any prop price with a fair price.
+
+## Testing the projections
+- Built on 2013-2021. Final test: 2022 through week 16 of 2026, each season predicted only from earlier ones.
+- "Useful" means a smaller average miss than the player's last-5-game average, by more than the margin of error, with chances within about 2 points of what happened.
+- **Past prop prices are not free, so no backtest can show whether prop bets win money.** Only saved prices from now on can.
+
+## Fair price for a prop
+- Yards and receptions: remove the vig from every book except FanDuel, turn each line and price into the projection it implies, and average. Weights: Pinnacle 3, Novig 2, ProphetX 2, BetOnline 1, DraftKings 1, all others 0.5. These are a judgment call.
+- Touchdowns: ordinary books only post "yes", so their vig cannot be measured. Use only exchanges that post both sides.
+- Ignore any two-sided price with a cut above 8%, and any line far from FanDuel's.
+
+## Flagging a prop bet
+- Edge of 3% or more (more than game lines, because prop prices are less certain).
+- Yards and receptions: at least 3 other books usable, including at least one of Pinnacle, Novig, ProphetX or BetOnline.
+- Touchdowns: FanDuel's price must also be at least as good as every other ordinary book's.
+- An edge of 10% or more gets a warning, because it usually means news or a stale line.
+- The player model gets 0% weight in the price until saved prices prove it deserves more. Each flag says whether the model agrees, and that gets tracked.
