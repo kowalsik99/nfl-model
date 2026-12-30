@@ -6,12 +6,16 @@ _Last updated: 2026-12-30 (UTC)_
 **Step 0 (setup) is in progress.**
 
 - [x] 0.1 Instructions saved as CLAUDE.md, progress file created, pushed to main
-- [ ] 0.2 Environment allows api.the-odds-api.com and api.weather.gov (card sent to owner)
+- [x] 0.2 Environment allows api.the-odds-api.com and api.weather.gov (approved and tested)
 - [ ] 0.3 Owner gets a free key at the-odds-api.com
 - [ ] 0.4 Owner adds it to the environment settings as ODDS_API_KEY
 - [ ] 0.5 Owner starts a new session so the key loads
 - [ ] 0.6 `python check_setup.py` passes on all four checks
 - [ ] Short plan and questions to the owner, then build step 1
+
+Check results on 2026-12-30: NFL stats PASS, weather PASS, GitHub push PASS, odds key waiting on 0.3-0.5.
+
+**Open question for owner:** the GitHub repository is public. Make it private before saving prices and picks?
 
 ## Next steps after setup
 - [ ] Step 1: price comparison
