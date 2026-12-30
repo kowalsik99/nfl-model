@@ -3,7 +3,7 @@
 _Last updated: 2026-12-30 (UTC)_
 
 ## Where we are
-**Step 0 (setup): all four checks pass. Waiting on the owner to make the repository private, then build step 1.**
+**Step 1 (price comparison) is built and shown to the owner. WAIT for their OK before starting step 2.**
 
 - [x] 0.1 Instructions saved as CLAUDE.md, progress file created, pushed to main
 - [x] 0.2 Environment allows api.the-odds-api.com and api.weather.gov
@@ -11,8 +11,18 @@ _Last updated: 2026-12-30 (UTC)_
 - [x] 0.4 Key saved in the Default environment. Changed from the original plan: it is a network secret (sent as the x-api-key header), not an ODDS_API_KEY variable, because the owner could not find the settings menu on the phone. Claude's code never sees the key.
 - [x] 0.5 New session not needed: the key worked right away
 - [x] 0.6 `python check_setup.py` on 2026-12-30: NFL stats PASS, odds key PASS (500 credits left, 0 used), weather PASS, GitHub push PASS
-- [ ] Repository made private by the owner
-- [ ] Build step 1
+- [ ] Repository made private: owner said on 2026-12-30 they will do it later. Remind them before logging any picks.
+
+## Owner's choices
+- List A: no favorites heavier than -250.
+
+## Step 1: what was built
+- `pull_odds.py` saves every pull in `data/odds/game_lines` (6 credits). It refuses a second pull within 12 hours unless given `--force`.
+- `key_numbers.py` learns how often games land on each margin and total. Learned on 2015-2021 and tested on 2022+, it beat a plain bell curve for spreads and totals. The saved table uses 2015-2026.
+- `compare_prices.py` builds the fair price and flags bets. The rules sit at the top of the file and were set before seeing results.
+- First run (pulled 2026-12-30 01:28 UTC): 96 FanDuel bets, average edge -4.7%, 1 flagged: Colts moneyline +215 against a fair price of +207. This was a demonstration, not a logged pick.
+- NOT proven: free past prices by book do not exist, so the sharp-book weights cannot be backtested. The real test is whether flagged bets beat the closing line over time.
+- Vig removal: the two methods tied on 5,519 past games. The choice matters most for underdogs. The Colts edge against Pinnacle is 2.2% with the method used and 4.8% with the other.
 
 ## Credit budget (500 a month)
 - Game lines: 3 markets x 2 regions (us + eu) = 6 credits a pull. Every day for 30 days = 180.
@@ -24,7 +34,7 @@ _Last updated: 2026-12-30 (UTC)_
 **Sharing:** owner wants to share the results with a couple of people. The odds key must never be shared.
 
 ## Next steps after setup
-- [ ] Step 1: price comparison
+- [x] Step 1: price comparison built 2026-12-30 (owner's OK still needed)
 - [ ] Step 2: game model
 - [ ] Step 3: player props
 - [ ] Weekly report and tracking
@@ -34,6 +44,8 @@ _Last updated: 2026-12-30 (UTC)_
 2. `python check_setup.py` (uses 0 odds credits)
 
 ## Facts checked so far
+- Pinnacle is in the Odds API's EU region, with Betfair and Matchbook (exchanges). LowVig and BetOnline are in the US region.
+- The odds site's terms, read only as a web search summary, bar reselling or redistributing the data as a data product. Another reason to make the repository private.
 - nflreadpy loads schedules, player stats, play-by-play, injuries and depth charts. Data ran through week 16 of 2026 on 2026-12-30.
 - Market spread average miss, 2018 through week 16 of 2026: 9.77 points over 2,467 games. Matches the benchmark in CLAUDE.md.
 - The schedule file has past spreads, totals, moneylines and the actual spread and total prices for the 2015-2026 seasons checked, apart from one 2017 game with missing prices.
