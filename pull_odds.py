@@ -5,13 +5,13 @@ Run:  python pull_odds.py           (costs 6 credits)
 
 The key is added by the cloud environment's network secret, so it never appears here.
 """
-import gzip
-import json
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
 import requests
+
+from saving import new_file, read, write
 
 FOLDER = Path(__file__).parent / "data" / "odds" / "game_lines"
 MARKETS = ["h2h", "spreads", "totals"]  # moneyline, spread, total
@@ -24,8 +24,7 @@ def saved_pulls():
 
 
 def load_pull(path):
-    with gzip.open(path, "rt") as f:
-        return json.load(f)
+    return read(path)
 
 
 def age_hours(pulled_at):
@@ -49,10 +48,8 @@ def pull():
         "credits_left": reply.headers.get("x-requests-remaining"),
         "games": reply.json(),
     }
-    FOLDER.mkdir(parents=True, exist_ok=True)
-    path = FOLDER / f"{now:%Y-%m-%dT%H%MZ}.json.gz"
-    with gzip.open(path, "wt") as f:
-        json.dump(saved, f)
+    path = new_file(FOLDER, now)
+    write(path, saved)
     print(f"Saved {len(saved['games'])} games to {path.name}")
     print(f"Credits used: {saved['credits_used_by_this_pull']}. Credits left: {saved['credits_left']}")
     return path
