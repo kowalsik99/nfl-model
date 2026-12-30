@@ -15,7 +15,9 @@ _Last updated: 2026-12-30 (UTC)_
 
 Check results on 2026-12-30: NFL stats PASS, weather PASS, GitHub push PASS, odds key waiting on 0.3-0.5.
 
-**Open question for owner:** the GitHub repository is public. Make it private before saving prices and picks?
+**Repository privacy:** owner decided on 2026-12-30 to make it private. Claude's session is blocked from changing this, so the owner has to do it in GitHub settings. Still public at last check. Confirm it is private before saving any prices or picks.
+
+**Sharing:** owner wants to share the results with a couple of people. The odds key must never be shared.
 
 ## Next steps after setup
 - [ ] Step 1: price comparison
