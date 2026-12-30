@@ -81,8 +81,9 @@ def exchange_chance(pair):
     return middle if (high - low) <= TD_MAX_GAP * middle else None
 
 
-def describe(name, game, kind, price, win, lose, books, model_win, note, updated):
-    return {"bet": name, "game": f"{game['away_team']} at {game['home_team']}", "kickoff": parse(game["commence_time"]),
+def describe(name, player, side, line, game, kind, price, win, lose, books, model_win, note, updated):
+    return {"bet": name, "player": player, "side": side, "line": line, "event": game.get("id"),
+            "home": game["home_team"], "away": game["away_team"], "game": f"{game['away_team']} at {game['home_team']}", "kickoff": parse(game["commence_time"]),
             "kind": kind, "price": price, "win": win, "fair_price": price_for_edge(win, lose), "edge": edge(win, lose, price),
             "worst_price": worst_price(win, lose, WORST_PRICE_EDGE), "books": books, "model_win": model_win, "note": note,
             "price_time": updated}
@@ -115,9 +116,10 @@ def compare_game(game, spread_tables, model_view):
                 for side, win in ((0, over), (1, 1 - over)):
                     model_win = None if model_over is None else (model_over, 1 - model_over)[side]
                     note = f"other books imply {fair:.1f}" + (f", my model projects {guess:.1f}" if guess else "")
-                    bet = describe(f"{names[player]} {('over', 'under')[side]} {line:g} {WORDS[stat]}", game, stat,
+                    bet = describe(f"{names[player]} {('over', 'under')[side]} {line:g} {WORDS[stat]}", names[player], side, line, game, stat,
                                    prices[side], win, 1 - win, sorted(views), model_win, note, times[market])
-                    bet["flag"] = bet["edge"] >= MIN_EDGE and len(views) >= MIN_BOOKS and bool(SHARP & set(views))
+                    bet["trusted"] = len(views) >= MIN_BOOKS and bool(SHARP & set(views))
+                    bet["flag"] = bet["edge"] >= MIN_EDGE and bet["trusted"]
                     bets.append(bet)
 
     found = quotes(game, "player_anytime_td", pulled)
@@ -131,12 +133,13 @@ def compare_game(game, spread_tables, model_view):
             continue
         others = [found[b][player][None][0] for b in found if b not in EXCHANGES and found[b].get(player, {}).get(None, [None])[0]]
         win = sum(views.values()) / len(views)
-        bet = describe(f"{names[player]} anytime touchdown", game, "td", price, win, 1 - win, sorted(views),
+        bet = describe(f"{names[player]} anytime touchdown", names[player], 0, 0.5, game, "td", price, win, 1 - win, sorted(views),
                        model_view.get((player, "td")), f"best other sportsbook price {money(max(others, key=to_decimal))}" if others else "no other sportsbook price",
                        times["player_anytime_td"])
         if len(views) == 1:
             bet["note"] += ". Only one exchange posts both sides, so this is less certain"
-        bet["flag"] = bet["edge"] >= MIN_EDGE and win >= TD_MIN_CHANCE and bool(others) and all(to_decimal(price) >= to_decimal(o) for o in others)
+        bet["trusted"] = win >= TD_MIN_CHANCE and bool(others) and all(to_decimal(price) >= to_decimal(o) for o in others)
+        bet["flag"] = bet["edge"] >= MIN_EDGE and bet["trusted"]
         bets.append(bet)
     return bets
 

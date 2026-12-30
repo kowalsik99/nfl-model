@@ -89,3 +89,27 @@ Both make the touchdown rule stricter:
 - The model beat the last-5 average in all four by more than the margin of error.
 - The chances were mostly within 2 points of what happened. Exceptions: touchdown chances between 20% and 40% ran about 3 points too low, and catches at low lines ran 2.5 points too low.
 - **This shows the projections are sensible. It does not show they beat a sportsbook.** Beating a last-5 average is a low bar, and there are no free past prop prices to test against.
+
+# Weekly picks and tracking rules
+
+Written 2026-12-30, before the first pick was logged.
+
+## The two lists
+- **List B, best value:** every bet that passes the flagging rules above, best edge first.
+- **List A, most likely to hit:** win chance of 55% or more, price no heavier than -250 (owner's choice), and FanDuel's price at least as good as fair (edge of 0 or more), using the same number of trusted books as a flagged bet. Longer shots and bad prices are left out even if that leaves the list empty.
+- One bet per player and one side bet (spread or moneyline) per game, whichever has the bigger edge, so one opinion is not counted twice.
+- An empty list is a valid answer.
+
+## Logging
+- Every pick is 1 unit, logged before kickoff at the price shown. A started game or a price more than 3 hours old cannot be logged.
+- A logged pick is never edited or removed. Only its result and closing price are filled in.
+
+## Beating the closing line
+- Spreads, totals and moneylines: compared with the closing prices in the free nflverse file, vig removed.
+- Props: compared with the last prices saved before kickoff, if there is a later pull than the one used for the pick. Otherwise marked unknown.
+- A pick beat the close if our price is better than the fair closing price.
+
+## When to trust it
+- **First real sign:** at least 100 picks with a known closing price, and the average edge at the close above zero by more than the margin of error.
+- **Proof of profit:** ROI above zero by more than the margin of error. For a 3% edge that takes roughly 4,000 bets, so the closing line is the practical test.
+- Until the first sign is met, this is paper tracking.

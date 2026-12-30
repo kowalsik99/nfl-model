@@ -145,7 +145,8 @@ def compare(pull, models=None):
                     name = f"{team} moneyline" if kind == "h2h" else f"{team} {points:+g}".replace("+0", "PK")
                 bets.append({
                     "game": f"{game['away_team']} at {game['home_team']}", "kickoff": kickoff,
-                    "kind": kind, "bet": name, "price": price, "win": win, "push": push,
+                    "event": game.get("id"), "home": game["home_team"], "away": game["away_team"],
+                    "side": side, "line": line, "kind": kind, "bet": name, "price": price, "win": win, "push": push,
                     "fair_price": price_for_edge(win, lose), "edge": edge(win, lose, price),
                     "worst_price": worst_price(win, lose, WORST_PRICE_EDGE),
                     "edge_by_book": each, "sharp_books": len(views), "price_time": parse(updated),

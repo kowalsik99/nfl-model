@@ -1,0 +1,84 @@
+import csv
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).parent.parent))
+from run_week import make_lists
+from track import grade, grade_game, grade_prop, load_log, log, summary, units
+
+NOW = datetime(2026, 12, 20, 12, 0, tzinfo=timezone.utc)
+
+
+def pick(number, bet, **more):
+    return {"number": number, "list": "B", "event": "e1", "kickoff": (NOW + timedelta(hours=6)).isoformat(),
+            "price_time": NOW.isoformat(), "game": "Cincinnati Bengals at Indianapolis Colts", "home": "Indianapolis Colts",
+            "away": "Cincinnati Bengals", "kind": "h2h", "bet": bet, "player": None, "side": 0, "line": 0.0, "price": 150,
+            "fair_price": 140, "win": 0.42, "edge": 0.04, "worst_price": 145, "model_win": None} | more
+
+
+def test_log_rules(tmp_path):
+    path = tmp_path / "picks.csv"
+    draft = {"picks": [pick(1, "good"), pick(2, "started", kickoff=(NOW - timedelta(minutes=1)).isoformat()),
+                       pick(3, "old price", price_time=(NOW - timedelta(hours=4)).isoformat()), pick(4, "skip me")]}
+    log(draft, skip={4}, now=NOW, path=path)
+    assert [p["bet"] for p in load_log(path)] == ["good"]
+    draft["picks"][0]["price"] = 999  # logging again must not change the first price
+    log(draft, skip={4}, now=NOW, path=path)
+    assert [(p["bet"], p["price"]) for p in load_log(path)] == [("good", "150")]
+
+
+def test_grade_game_results_and_closing_edge():
+    g = {"result": 3, "total": 47, "spread_line": 4.5, "home_spread_odds": -110, "away_spread_odds": -110,
+         "total_line": 45.5, "over_odds": -110, "under_odds": -110, "home_moneyline": -200, "away_moneyline": 180}
+    bet = lambda kind, side, line, price=-110: grade_game({"kind": kind, "side": str(side), "line": str(line), "price": str(price)}, g)
+    assert bet("spreads", 0, 2.5)[0] == "win"      # home -2.5, won by 3
+    assert bet("spreads", 0, 3.0)[0] == "push"
+    assert bet("spreads", 1, 2.5)[0] == "loss"     # away +2.5
+    assert bet("totals", 0, 46.5)[0] == "win" and bet("totals", 1, 46.5)[0] == "loss"
+    assert bet("h2h", 0, 0, -150)[0] == "win" and bet("h2h", 1, 0, 200)[0] == "loss"
+    assert bet("spreads", 0, 2.5)[1] > 0.05        # line closed at -4.5, so -2.5 beat the close
+    assert bet("spreads", 1, 2.5)[1] < -0.05
+    assert bet("spreads", 0, 4.5)[1] == pytest.approx(-0.045, abs=0.002)  # same line and price as the close costs the vig
+
+
+def test_grade_prop():
+    stats = {"jamarr chase": {"rec_yds": 80, "td": 1}}
+    bet = lambda player, kind, side, line: grade_prop({"player": player, "kind": kind, "side": str(side), "line": str(line)}, stats)
+    assert bet("Ja'Marr Chase", "rec_yds", 0, 79.5) == "win" and bet("Ja'Marr Chase", "rec_yds", 1, 79.5) == "loss"
+    assert bet("Ja'Marr Chase", "td", 0, 0.5) == "win"
+    assert bet("Did Not Play", "td", 0, 0.5) == "void"
+    assert units(420, "win") == pytest.approx(4.2) and units(-110, "loss") == -1 and units(-110, "void") == 0
+
+
+def test_grade_a_real_finished_game(tmp_path):
+    """Bengals at Colts, week 16 of 2026, checked against the saved schedule and stats."""
+    import polars as pl
+    from nfl_data import load
+    path = tmp_path / "picks.csv"
+    g = load("schedules").filter(pl.col("game_id") == "2026_16_CIN_IND").to_dicts()[0]
+    kick = datetime.fromisoformat(f"{g['gameday']}T18:00:00+00:00")
+    more = dict(kickoff=kick.isoformat(), price_time=(kick - timedelta(hours=1)).isoformat())
+    draft = {"picks": [pick(1, "Colts moneyline", **more), pick(2, "Bengals moneyline", side=1, **more),
+                       pick(3, "Ja'Marr Chase anytime touchdown", kind="td", player="Ja'Marr Chase", line=0.5, **more)]}
+    log(draft, now=kick - timedelta(minutes=30), path=path)
+    done = {p["bet"]: p for p in grade(path)}
+    assert done["Colts moneyline"]["result"] == ("win" if g["result"] > 0 else "loss")
+    assert done["Bengals moneyline"]["result"] == ("win" if g["result"] < 0 else "loss")
+    assert done["Ja'Marr Chase anytime touchdown"]["result"] == "win"
+    assert done["Colts moneyline"]["closing_edge"] != "" and done["Ja'Marr Chase anytime touchdown"]["closing_source"] == "unknown"
+    assert "3 graded" in summary(list(done.values()))
+
+
+def test_lists_follow_the_rules():
+    base = {"game": "g", "kind": "spreads", "player": None, "trusted": True, "flag": False}
+    bets = [base | {"bet": "solid", "win": 0.60, "edge": 0.01, "price": -148},
+            base | {"bet": "too heavy", "game": "g2", "win": 0.80, "edge": 0.03, "price": -380, "flag": True},
+            base | {"bet": "bad price", "game": "g3", "win": 0.65, "edge": -0.02, "price": -200},
+            base | {"bet": "same side", "win": 0.42, "edge": 0.05, "price": 150, "flag": True, "kind": "h2h"},
+            base | {"bet": "not trusted", "game": "g4", "win": 0.7, "edge": 0.02, "price": -200, "trusted": False}]
+    a, b = make_lists(bets)
+    assert [x["bet"] for x in a] == ["solid"]
+    assert [x["bet"] for x in b] == ["same side", "too heavy"]

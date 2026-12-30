@@ -3,7 +3,7 @@
 _Last updated: 2026-12-30 (UTC)_
 
 ## Where we are
-**Step 3 (player props) is built and shown to the owner. WAIT for their OK, then build the weekly report and pick tracking.** The owner approved steps 1 and 2 on 2026-12-30.
+**Everything is built. The owner approved steps 1, 2 and 3 on 2026-12-30. Next: the owner says "run this week" (planned for Saturday, January 2, 2027).** No picks are logged yet.
 
 - [x] 0.1 Instructions saved as CLAUDE.md, progress file created, pushed to main
 - [x] 0.2 Environment allows api.the-odds-api.com and api.weather.gov
@@ -55,9 +55,19 @@ _Last updated: 2026-12-30 (UTC)_
 ## Next steps after setup
 - [x] Step 1: price comparison (owner approved 2026-12-30)
 - [x] Step 2: game model built and tested 2026-12-30 (owner approved 2026-12-30)
-- [x] Step 3: player props built and tested 2026-12-30 (owner's OK still needed)
-- [ ] Weekly report (List A and List B), pick log, grading and closing-line tracking. Nothing is logged yet. Remind the owner about repository privacy before the first logged pick.
+- [x] Step 3: player props built and tested (owner approved 2026-12-30)
+- [x] Weekly report, pick log, grading and closing-line tracking built 2026-12-30. Remind the owner about repository privacy before the first logged pick.
 - [ ] Pull the other week 17 props after the final injury reports (14 games, about 70 credits, already approved as part of the 80)
+
+## When the owner says "run this week"
+1. `pip install -r requirements.txt`, then `python check_setup.py`
+2. `python track.py grade` to grade last week's picks
+3. Tell the owner the expected cost, then `python run_week.py --pull --props` (3 credits plus 5 a game). Leave out `--props` if props were already pulled this week.
+4. Search the news for every pick: injuries, starting QB, players being rested. Also settle any QB listed as not confirmed. Tell the owner what could not be confirmed.
+5. Give the picks in chat, phone friendly, with every field CLAUDE.md asks for
+6. `python track.py log` (use `--skip 2,3` to leave out picks the news ruled out, and tell the owner)
+7. Commit and push to main, update this file
+- Before a game with a logged prop: `python pull_props.py --closing` saves closing prices (about 1 credit a pick). It only works if a session is running then. A scheduled task could do it, but offer that to the owner first.
 
 ## Start of every session
 1. `pip install -r requirements.txt`

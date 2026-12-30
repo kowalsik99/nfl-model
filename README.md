@@ -6,7 +6,12 @@ A personal NFL betting model. It looks for bets where FanDuel's price is better 
 `pip install -r requirements.txt`, then `python check_setup.py`.
 The odds key is saved as a network secret for api.the-odds-api.com (header `x-api-key`) in the Claude cloud environment, so it is never in this code.
 
-## Use
+## Every week
+1. `python run_week.py --pull --props`: pull prices and make List A and List B (3 credits plus 5 a game)
+2. `python track.py log`: log the picks before kickoff
+3. `python track.py grade`: afterward, fill in results and closing prices and show the record
+
+## The parts
 1. `python pull_odds.py`: pull and save live lines (3 credits)
 2. `python compare_prices.py`: compare FanDuel with the sharp books and the game model (free)
 3. `python pull_props.py`: show the cost of a prop pull. Add `--go` to spend the credits (5 a game)
@@ -22,4 +27,5 @@ The odds key is saved as a network secret for api.the-odds-api.com (header `x-ap
 - `RULES.md`: the betting rules set before testing, and the test results
 - `odds_math.py`: odds arithmetic
 - `data/odds`: every saved odds pull
+- `data/picks.csv`: the pick log
 - `reports`: saved reports
