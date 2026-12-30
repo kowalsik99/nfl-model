@@ -7,8 +7,8 @@ _Last updated: 2026-12-30 (UTC)_
 
 - [x] 0.1 Instructions saved as CLAUDE.md, progress file created, pushed to main
 - [x] 0.2 Environment allows api.the-odds-api.com and api.weather.gov (approved and tested)
-- [ ] 0.3 Owner gets a free key at the-odds-api.com
-- [ ] 0.4 Owner adds it to the environment settings as ODDS_API_KEY
+- [x] 0.3 Owner has a free key from the-odds-api.com (owner confirmed 2026-12-30)
+- [ ] 0.4 Owner adds it to the environment settings as ODDS_API_KEY (instructions given; `python check_setup.py` shows whether it worked)
 - [ ] 0.5 Owner starts a new session so the key loads
 - [ ] 0.6 `python check_setup.py` passes on all four checks
 - [ ] Short plan and questions to the owner, then build step 1
