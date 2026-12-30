@@ -8,13 +8,16 @@ The odds key is saved as a network secret for api.the-odds-api.com (header `x-ap
 
 ## Use
 1. `python pull_odds.py`: pull and save live lines (6 credits)
-2. `python compare_prices.py`: compare FanDuel with the sharp books (free)
+2. `python compare_prices.py`: compare FanDuel with the sharp books and the game model (free)
+
+`python predict_week.py` shows the model's numbers for this week. `python backtest.py final` reruns the test on past seasons.
 
 `python key_numbers.py` relearns the key-number table. `python -m pytest` runs the tests.
 
 ## Files
 - `CLAUDE.md`: the full instructions
 - `PROGRESS.md`: what is done and what is next
+- `RULES.md`: the betting rules set before testing, and the test results
 - `odds_math.py`: odds arithmetic
 - `data/odds`: every saved odds pull
 - `reports`: saved reports

@@ -2,6 +2,7 @@
 
 Run:  python nfl_data.py     (about a minute; the small tables are kept in cache/)
 """
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -57,6 +58,13 @@ def refresh():
     nfl.load_snap_counts(seasons).join(ids, left_on="pfr_player_id", right_on="pfr_id", how="left").select(
         "game_id", "season", "week", "team", "player", "gsis_id", "position", "offense_pct", "defense_pct"
     ).write_parquet(CACHE / "snaps.parquet")
+
+
+def refresh_if_old(hours=6):
+    newest = CACHE / "snaps.parquet"  # the last file refresh() writes
+    if not newest.exists() or time.time() - newest.stat().st_mtime > hours * 3600:
+        print("Downloading the newest NFL data...")
+        refresh()
 
 
 def load(name):

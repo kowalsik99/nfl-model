@@ -1,13 +1,16 @@
 """Compare FanDuel with a fair price built from the sharpest books.
 
 Run:  python compare_prices.py            (uses the latest saved pull, costs nothing)
+      python compare_prices.py --no-model (sharp books only)
 
 How the fair price is made:
 1. Take each sharp book's two-sided price and remove its vig.
 2. Spreads and totals: turn each book's line and price into the expected margin (or total) it
    implies, using the key-number table. This lets a -2.5 and a -3.5 be compared properly.
 3. Average the sharp books using the weights below. FanDuel is never part of its own fair price.
-4. Work out what FanDuel's exact line and price is worth against that average.
+4. Nudge that average toward the game model, only by the weight the model earned on past games.
+5. Work out what FanDuel's exact line and price is worth against the result.
+A bet must also beat Pinnacle's price alone, so the model can never create a bet by itself.
 """
 import sys
 from datetime import datetime, timezone
@@ -95,7 +98,20 @@ def outcome_chances(view, line, kind):
     return (view, 0.0, 1 - view) if kind == "h2h" else chances(view, line, SHAPE[kind])
 
 
-def compare(pull):
+def nudge(fair, kind, model):
+    """Move the sharp books' number toward the model by the weight the model earned."""
+    if model is None:
+        return fair
+    if kind == "h2h":  # work in points: win chance -> expected margin -> nudge -> win chance
+        margin = center_from_price(0, fair, "spread")
+        above, _, below = chances(margin + model["weight_spread"] * (model["spread"] - margin), 0, "spread")
+        return above / (above + below)
+    name = SHAPE[kind]
+    return fair + model[f"weight_{name}"] * (model[name] - fair)
+
+
+def compare(pull, models=None):
+    """models: {(home, away): {"spread", "total", "weight_spread", "weight_total"}} or None."""
     pulled = parse(pull["pulled_at"])
     bets = []
     for game in pull["games"]:
@@ -114,6 +130,7 @@ def compare(pull):
                 continue
             total_weight = sum(SHARP[k] for k in views)
             fair = sum(SHARP[k] * v for k, v in views.items()) / total_weight
+            fair = nudge(fair, kind, (models or {}).get((game["home_team"], game["away_team"])))
             above, push, below = outcome_chances(fair, line, kind)
             for side, win, lose, price in ((0, above, below, first_price), (1, below, above, second_price)):
                 each = {}
@@ -142,7 +159,9 @@ def is_flagged(bet):
             and bet["edge_by_book"].get("pinnacle", -1) > 0)
 
 
-def report(pull, bets):
+def report(pull, bets, warnings=None):
+    """warnings: {game: [text]} plus general ones under the key None."""
+    warnings = warnings or {}
     pulled = parse(pull["pulled_at"])
     hours = age_hours(pull["pulled_at"])
     flagged = sorted((b for b in bets if is_flagged(b)), key=lambda b: -b["edge"])
@@ -165,18 +184,46 @@ def report(pull, bets):
                 f"- FanDuel price as of {eastern(b['price_time'])}"]
         if b["edge"] >= TOO_GOOD:
             out.append("- WARNING: this looks too good. Check for injury news or a stale line first.")
+        out += [f"- Note: {text}" for text in warnings.get(b["game"], [])]
         out.append("")
     close = sorted((b for b in bets if not is_flagged(b)), key=lambda b: -b["edge"])[:5]
     out += ["## Closest misses (not bets)", ""]
     out += [f"- {b['bet']} ({money(b['price'])}), fair {money(b['fair_price'])}, edge {b['edge']:+.1%}: {b['game']}"
             for b in close]
+    if warnings.get(None):
+        out += ["", "## Notes and anything not confirmed", ""] + [f"- {text}" for text in warnings[None]]
     return "\n".join(out) + "\n"
 
 
+def model_inputs():
+    """This week's model numbers and warnings, ready for compare() and report()."""
+    from nfl_data import refresh_if_old
+    from predict_week import predict_this_week
+
+    refresh_if_old()
+    week = predict_this_week()
+    models, warnings = {}, {None: [text for _, text in week["problems"]]}
+    for kind, weight in week["weights"].items():
+        warnings[None].append(f"Model weight for {kind}s right now: {weight:.0%}")
+    for g in week["games"].iter_rows(named=True):
+        models[(g["home"], g["away"])] = {"spread": g["model_spread"], "total": g["model_total"],
+                                          "weight_spread": week["weights"]["spread"],
+                                          "weight_total": week["weights"]["total"]}
+        texts = [text for team, text in week["problems"] if team in (g["home_team"], g["away_team"])]
+        warnings[f"{g['away']} at {g['home']}"] = texts + [f"Forecast: {g['conditions']}"]
+    return models, warnings
+
+
 if __name__ == "__main__":
-    path = Path(sys.argv[1]) if len(sys.argv) > 1 else saved_pulls()[-1]
+    path = saved_pulls()[-1]
     pull = load_pull(path)
-    text = report(pull, compare(pull))
+    models, warnings = (None, None) if "--no-model" in sys.argv else model_inputs()
+    if models is not None:
+        listed = {(g["home_team"], g["away_team"]) for g in pull["games"]}
+        absent = listed - set(models)
+        if absent:
+            warnings[None].append(f"No model number for {len(absent)} games, so those use the sharp books only.")
+    text = report(pull, compare(pull, models), warnings)
     folder = Path(__file__).parent / "reports"
     folder.mkdir(exist_ok=True)
     (folder / f"prices_{path.name.split('.')[0]}.md").write_text(text)

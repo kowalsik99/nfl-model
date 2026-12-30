@@ -31,3 +31,20 @@ Written 2026-12-30, before looking at any result from 2022 or later.
 - Past games use the quarterback who actually started. Live runs use the expected starter.
 - Players on injured reserve do not appear on the weekly injury report, so some absences are missed.
 - Changes made after the final test must be labelled as such. After that, only new games are a clean test.
+
+# Result of the final test (run once, 2026-12-30)
+
+1,379 games, 2022 through week 16 of 2026. Full output: `reports/backtest_final_2026-12-30.txt`
+
+| | Market | Model alone | Blend |
+|---|---|---|---|
+| Average miss, spread | 9.48 | 9.86 | 9.49 |
+| Average miss, total | 10.23 | 10.42 | 10.22 |
+
+- Betting the model alone: 2,747 bets, ROI -7.6%, margin of error 3.7%. That is a real loss, not bad luck, and no better than betting everything (-4.5%).
+- Betting the blend: only 5 bets in five seasons, 4 won. Far too few to mean anything.
+- **Verdict: no proof the model adds anything on spreads or moneylines.** On totals there is a faint hint (deserved weight 25%, margin of error 25%), which could easily be luck.
+- Weights going into week 17 of 2026: spreads and moneylines 0%, totals 14%.
+- 2018 through week 16 of 2026: model misses the margin by 10.07, market by 9.77.
+
+The 2022+ seasons are now used up as a clean test. Any later change can only be judged on new games.

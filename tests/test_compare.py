@@ -94,3 +94,23 @@ def test_old_prices_are_labelled():
         text = report(pull, compare(pull))
         assert ("OLD PRICES" in text) == expected
         assert "No good bets right now" in text
+
+
+def test_model_only_moves_the_price_by_its_weight():
+    same = dict(spread=(-3, -110, -110), total=(44.5, -110, -110), ml=(-160, 140))
+    game = {"commence_time": "2027-01-03T18:00:00Z", "home_team": "Home", "away_team": "Away",
+            "bookmakers": [book("fanduel", **same), book("pinnacle", **same), book("matchbook", **same)]}
+    pull = {"pulled_at": NOW, "games": [game]}
+
+    def wins(spread_weight, total_weight):
+        model = {"spread": 14.0, "total": 60.0, "weight_spread": spread_weight, "weight_total": total_weight}
+        return {b["bet"]: b for b in compare(pull, {("Home", "Away"): model})}
+
+    plain = {b["bet"]: b for b in compare(pull)}
+    zero, some = wins(0.0, 0.0), wins(0.1, 0.1)
+    for bet in plain:
+        assert zero[bet]["win"] == pytest.approx(plain[bet]["win"], abs=1e-9)
+    for bet in ("Home -3", "Over 44.5", "Home moneyline"):
+        assert some[bet]["win"] > plain[bet]["win"] + 0.01
+    # the model loves these, but FanDuel does not beat Pinnacle, so nothing is flagged
+    assert not any(is_flagged(b) for b in wins(1.0, 1.0).values())

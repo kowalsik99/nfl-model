@@ -1,0 +1,29 @@
+Seasons 2022-2026, 1379 games
+
+AVERAGE MISS IN POINTS (lower is better)
+  spread: market 9.48, model alone 9.86, blend 9.49 (blend better by -0.006, margin of error 0.007)
+     weight the model deserved in these seasons: -22%, margin of error 26%
+  total: market 10.23, model alone 10.42, blend 10.22 (blend better by +0.004, margin of error 0.014)
+     weight the model deserved in these seasons: 25%, margin of error 25%
+
+WEIGHT GIVEN TO THE MODEL, learned from earlier seasons
+  2022: spread 9%, total 6%
+  2023: spread 3%, total 5%
+  2024: spread 2%, total 9%
+  2025: spread 3%, total 10%
+  2026: spread 0%, total 15%
+
+CHECK: betting every side of everything (should lose about the vig)
+  8274 bets, won 50.0% (needed 52.1%), ROI -4.5%, margin of error 2.2%, units -374.0
+
+BETS WITH A 2%+ EDGE, BLEND
+  all: 5 bets, won 80.0% (needed 51.7%), ROI +56.1%, margin of error 76.6%, units +2.8
+  spread: 1 bets, won 100.0% (needed 49.8%), ROI +101.0%, margin of error nan%, units +1.0
+  total: 4 bets, won 75.0% (needed 52.1%), ROI +44.9%, margin of error 94.7%, units +1.8
+  moneyline: no bets
+
+BETS WITH A 2%+ EDGE, MODEL ONLY
+  all: 2747 bets, won 47.7% (needed 51.0%), ROI -7.6%, margin of error 3.7%, units -207.5
+  spread: 930 bets, won 48.0% (needed 52.1%), ROI -7.8%, margin of error 6.1%, units -72.6
+  total: 954 bets, won 50.7% (needed 52.2%), ROI -2.8%, margin of error 6.1%, units -26.5
+  moneyline: 863 bets, won 44.1% (needed 48.6%), ROI -12.6%, margin of error 7.3%, units -108.4

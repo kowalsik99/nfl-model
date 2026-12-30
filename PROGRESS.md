@@ -3,7 +3,7 @@
 _Last updated: 2026-12-30 (UTC)_
 
 ## Where we are
-**Step 2 (game model) is in progress.** The owner approved step 1 on 2026-12-30.
+**Step 2 (game model) is built and shown to the owner. WAIT for their OK before starting step 3.** The owner approved step 1 on 2026-12-30.
 
 - [x] 0.1 Instructions saved as CLAUDE.md, progress file created, pushed to main
 - [x] 0.2 Environment allows api.the-odds-api.com and api.weather.gov
@@ -24,6 +24,15 @@ _Last updated: 2026-12-30 (UTC)_
 - NOT proven: free past prices by book do not exist, so the sharp-book weights cannot be backtested. The real test is whether flagged bets beat the closing line over time.
 - Vig removal: the two methods tied on 5,519 past games. The choice matters most for underdogs. The Colts edge against Pinnacle is 2.2% with the method used and 4.8% with the other.
 
+## Step 2: what was built
+- `nfl_data.py` downloads and condenses data into `cache/` (not saved to GitHub, takes about 20 seconds to rebuild).
+- `game_model.py` is the model, `backtest.py` the test, `RULES.md` the locked rules and results.
+- `predict_week.py` predicts this week with live weather, and lists starting QBs and injury reports that are not confirmed.
+- `compare_prices.py` now nudges the fair price by the model's earned weight (spreads 0%, totals 14% on 2026-12-30). A bet must still beat Pinnacle's price alone.
+- Verdict: the model alone loses (ROI -7.6%, margin of error 3.7%, 2022 on). Do not retune it on 2022+ seasons. Step 1 is where any edge will come from.
+- On 2026-12-30 the week 17 injury report was not in the data yet, and the starting QBs of NO, NE, PIT, ARI and PHI were not confirmed.
+- The nflverse schedule file lacks weather for many 2022+ games, so gaps are filled from the play-by-play notes.
+
 ## Credit budget (500 a month)
 - Game lines: 3 markets x 2 regions (us + eu) = 6 credits a pull. Every day for 30 days = 180.
 - Props: 5 markets x 1 region = 5 credits a game. 16 games = 80 a week, about 340 a month.
@@ -35,7 +44,7 @@ _Last updated: 2026-12-30 (UTC)_
 
 ## Next steps after setup
 - [x] Step 1: price comparison (owner approved 2026-12-30)
-- [ ] Step 2: game model
+- [x] Step 2: game model built and tested 2026-12-30 (owner's OK still needed)
 - [ ] Step 3: player props
 - [ ] Weekly report and tracking
 
