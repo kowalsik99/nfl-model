@@ -34,6 +34,8 @@ _Last updated: 2026-12-31 (UTC)_
 - List A: no favorites heavier than -250.
 - 2026-12-31: wants bets picked by their chance of hitting, from history, weather, stats and so on, not mainly by price. List A was rebuilt for this (see RULES.md). Lead with List A in the report. List B stays as the value list.
 - 2026-12-31: asked for a private, shareable web page with "Hot" single bets and "Hot" parlays. Built with `make_page.py` and published as a claude.ai artifact titled "Hot NFL bets". Only the owner can share it, from its Share menu. Its link is left out of this public repository: find it with list_artifacts.
+- 2026-12-31: wants spreads, totals and moneylines covered, not only props, and an organized page. The page now has tabs (Bets, Parlays, Game lines, News, Record), and Game lines shows every one checked with the reason it passed or failed.
+- Idea offered, waiting for an answer: pull alternate spreads and totals (about 2 credits a game) so those markets can reach the hot list.
 
 ## Step 1: what was built
 - `pull_odds.py` saves every pull in `data/odds/game_lines` (6 credits). It refuses a second pull within 12 hours unless given `--force`.

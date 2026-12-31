@@ -1,5 +1,5 @@
 {
- "made_at": "2026-12-31T18:46:15.144277+00:00",
+ "made_at": "2026-12-31T18:53:25.528022+00:00",
  "picks": [
   {
    "number": 1,
@@ -70,6 +70,7 @@
      5
     ]
    ],
+   "history": null,
    "event": "be268ce293cf4fad1c0c867a3ca4c257",
    "game": "Baltimore Ravens at Cincinnati Bengals",
    "home": "Cincinnati Bengals",
@@ -81,10 +82,10 @@
    "line": 6.5,
    "price": -160,
    "fair_price": -156,
-   "win": 0.609713207344022,
-   "edge": -0.009216038065964216,
+   "win": 0.609713207343997,
+   "edge": -0.009216038066004795,
    "worst_price": -179,
-   "model_win": 0.6173709735709153
+   "model_win": 0.6173713250325387
   },
   {
    "number": 2,
@@ -159,6 +160,7 @@
      2
     ]
    ],
+   "history": null,
    "event": "be268ce293cf4fad1c0c867a3ca4c257",
    "game": "Baltimore Ravens at Cincinnati Bengals",
    "home": "Cincinnati Bengals",
@@ -170,10 +172,10 @@
    "line": 1.5,
    "price": -140,
    "fair_price": -137,
-   "win": 0.57881523557261,
-   "edge": -0.007745310446954146,
+   "win": 0.5787441403080654,
+   "edge": -0.00786718804331632,
    "worst_price": -155,
-   "model_win": 0.6460299237917903
+   "model_win": 0.645497186629044
   },
   {
    "number": 3,
@@ -248,6 +250,7 @@
      1
     ]
    ],
+   "history": null,
    "event": "be268ce293cf4fad1c0c867a3ca4c257",
    "game": "Baltimore Ravens at Cincinnati Bengals",
    "home": "Cincinnati Bengals",
@@ -259,10 +262,10 @@
    "line": 0.5,
    "price": -188,
    "fair_price": -164,
-   "win": 0.6218080102439716,
-   "edge": -0.047443048136894594,
+   "win": 0.621691905285716,
+   "edge": -0.047620911051669046,
    "worst_price": -189,
-   "model_win": 0.5833339370028728
+   "model_win": 0.5831255073198861
   },
   {
    "number": 4,
@@ -337,6 +340,7 @@
      5
     ]
    ],
+   "history": null,
    "event": "be268ce293cf4fad1c0c867a3ca4c257",
    "game": "Baltimore Ravens at Cincinnati Bengals",
    "home": "Cincinnati Bengals",
@@ -348,10 +352,10 @@
    "line": 3.5,
    "price": -148,
    "fair_price": -136,
-   "win": 0.5754294382140517,
-   "edge": -0.03576688731699451,
+   "win": 0.575429417917742,
+   "edge": -0.03576692132702686,
    "worst_price": -153,
-   "model_win": 0.6156282903687438
+   "model_win": 0.6156286314672418
   },
   {
    "number": 5,
@@ -426,6 +430,7 @@
      0
     ]
    ],
+   "history": null,
    "event": "be268ce293cf4fad1c0c867a3ca4c257",
    "game": "Baltimore Ravens at Cincinnati Bengals",
    "home": "Cincinnati Bengals",
@@ -440,7 +445,99 @@
    "win": 0.17475637929238905,
    "edge": 0.03106263782509544,
    "worst_price": 481,
-   "model_win": 0.2008181515272991
+   "model_win": 0.20081816126528776
+  }
+ ],
+ "lines": [
+  {
+   "event": "be268ce293cf4fad1c0c867a3ca4c257",
+   "game": "Baltimore Ravens at Cincinnati Bengals",
+   "kind": "spreads",
+   "side": 0,
+   "bet": "Cincinnati Bengals -10.5",
+   "price": -115,
+   "win": 0.4965356355833708,
+   "model_win": 0.32206432441434174,
+   "edge": -0.07169424651804562,
+   "history": "Covered in 8 of 14 this season",
+   "kickoff": "2027-01-01T01:16:00+00:00",
+   "pass": "the books only give it 50%",
+   "value": false
+  },
+  {
+   "event": "be268ce293cf4fad1c0c867a3ca4c257",
+   "game": "Baltimore Ravens at Cincinnati Bengals",
+   "kind": "spreads",
+   "side": 1,
+   "bet": "Baltimore Ravens +10.5",
+   "price": -105,
+   "win": 0.5034643644166289,
+   "model_win": 0.6779356755856584,
+   "edge": -0.01704576471039093,
+   "history": "Covered in 5 of 13 this season",
+   "kickoff": "2027-01-01T01:16:00+00:00",
+   "pass": "the books only give it 50%",
+   "value": false
+  },
+  {
+   "event": "be268ce293cf4fad1c0c867a3ca4c257",
+   "game": "Baltimore Ravens at Cincinnati Bengals",
+   "kind": "totals",
+   "side": 0,
+   "bet": "Over 51.5",
+   "price": -115,
+   "win": 0.5018588266568216,
+   "model_win": 0.47936328757085417,
+   "edge": -0.061742193641594445,
+   "history": "Over hit in 10 of 15 Ravens games and 9 of 15 Bengals games",
+   "kickoff": "2027-01-01T01:16:00+00:00",
+   "pass": "the books only give it 50%",
+   "value": false
+  },
+  {
+   "event": "be268ce293cf4fad1c0c867a3ca4c257",
+   "game": "Baltimore Ravens at Cincinnati Bengals",
+   "kind": "totals",
+   "side": 1,
+   "bet": "Under 51.5",
+   "price": -105,
+   "win": 0.49814117334317837,
+   "model_win": 0.5206367124291457,
+   "edge": -0.02743866156808028,
+   "history": "Under hit in 5 of 15 Ravens games and 6 of 15 Bengals games",
+   "kickoff": "2027-01-01T01:16:00+00:00",
+   "pass": "the books only give it 50%",
+   "value": false
+  },
+  {
+   "event": "be268ce293cf4fad1c0c867a3ca4c257",
+   "game": "Baltimore Ravens at Cincinnati Bengals",
+   "kind": "h2h",
+   "side": 0,
+   "bet": "Cincinnati Bengals moneyline",
+   "price": -650,
+   "win": 0.829621715462448,
+   "model_win": 0.6763305644300477,
+   "edge": -0.04274417446640624,
+   "history": "Won 10 of 15 this season",
+   "kickoff": "2027-01-01T01:16:00+00:00",
+   "pass": "heavier than your -250 limit",
+   "value": false
+  },
+  {
+   "event": "be268ce293cf4fad1c0c867a3ca4c257",
+   "game": "Baltimore Ravens at Cincinnati Bengals",
+   "kind": "h2h",
+   "side": 1,
+   "bet": "Baltimore Ravens moneyline",
+   "price": 490,
+   "win": 0.170378284537552,
+   "model_win": 0.32366943556995237,
+   "edge": 0.0052318787715568416,
+   "history": "Won 5 of 14 this season",
+   "kickoff": "2027-01-01T01:16:00+00:00",
+   "pass": "the books only give it 17%",
+   "value": false
   }
  ]
 }

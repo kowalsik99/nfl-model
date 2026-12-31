@@ -39,7 +39,7 @@ def tidy_game_bet(b):
     pinnacle = b["edge_by_book"].get("pinnacle")
     return b | {
         "player": None, "flag": is_flagged(b), "books": sorted(b["edge_by_book"]), "model_win": None,
-        "trusted": b["sharp_books"] >= 2 and (pinnacle or -1) > 0,
+        "trusted": b["sharp_books"] >= 2 and pinnacle is not None,
         "note": f"better than {beaten} of {len(b['edge_by_book'])} sharp books' fair price"
                 + (f", {pinnacle:+.1%} against Pinnacle alone" if pinnacle is not None else ""),
     }
@@ -72,6 +72,44 @@ def season_stats():
         for k, c in columns.items():
             mine[k].append(g[c])
     return found
+
+
+def team_results():
+    """{full team name: [(won, covered, went over)] for each game this season}. None means a push or tie."""
+    games = load("schedules").filter((pl.col("season") == current_season()) & (pl.col("game_type") == "REG") & pl.col("result").is_not_null())
+    names = dict(nfl.load_teams().select("team_abbr", "team_name").iter_rows())
+    sign, found = lambda gap: None if gap == 0 else gap > 0, {}
+    for g in games.iter_rows(named=True):
+        over = sign(g["total"] - g["total_line"])
+        for team, side in ((g["home_team"], 1), (g["away_team"], -1)):
+            found.setdefault(names[team], []).append((sign(side * g["result"]), sign(side * (g["result"] - g["spread_line"])), over))
+    return found
+
+
+def game_history(b, teams):
+    """How this kind of bet has done for the team, or for both teams' games, this season."""
+    if b["kind"] == "totals":
+        want, parts = b["side"] == 0, []
+        for team in (b["away"], b["home"]):
+            overs = [over for _, _, over in teams.get(team, []) if over is not None]
+            parts.append(f"{sum(o == want for o in overs)} of {len(overs)} {team.split()[-1]} games")
+        return f"{('Over', 'Under')[b['side']]} hit in {' and '.join(parts)}"
+    column, word = (0, "Won") if b["kind"] == "h2h" else (1, "Covered in")
+    results = [r[column] for r in teams.get((b["home"], b["away"])[b["side"]], []) if r[column] is not None]
+    return f"{word} {sum(results)} of {len(results)} this season"
+
+
+def why_not(b):
+    """The first List A rule a game bet fails, in plain words, or None if it passes them all."""
+    if b["win"] < LIST_A_MIN_CHANCE:
+        return f"the books only give it {b['win']:.0%}"
+    if b["model_win"] is None or b["model_win"] < LIST_A_MIN_CHANCE:
+        return "no model number" if b["model_win"] is None else f"my model only gives it {b['model_win']:.0%}"
+    if b["price"] < LIST_A_HEAVIEST:
+        return f"heavier than your {LIST_A_HEAVIEST} limit"
+    if b["edge"] < -LIST_A_MAX_COST:
+        return f"overpriced by {-b['edge']:.0%}"
+    return None if b["trusted"] else "too few sharp books to compare"
 
 
 def hit_chance(b):
@@ -122,6 +160,7 @@ def block(b, number, warnings, now):
     age = (now - b["price_time"]).total_seconds() / 3600
     model = "no projection" if b["model_win"] is None else f"{b['model_win']:.0%}"
     record = [f"- This season: would have hit in {b['record'][0]} of {b['record'][1]} games"] if b.get("record") and b["record"][1] else []
+    record += [f"- This season: {b['history']}"] if b.get("history") else []
     return [f"**{number}. {b['bet']} ({money(b['price'])})**", f"{b['game']}, {eastern(b['kickoff'])}",
             f"- Win chance: {b['win']:.0%} from the books, {model} from my stats model", *record,
             f"- Fair price: {money(b['fair_price'])}", f"- Edge: {b['edge']:+.1%}",
@@ -157,12 +196,15 @@ def build(now=None, only=None):
             if full.get(team) in (home, away):
                 warnings.setdefault(f"{away} at {home}", []).append(f"{team} {reason}")
 
-    played = season_stats()
+    played, teams = season_stats(), team_results()
     for b in bets:
         if b["player"]:
             b["record"] = season_record(b, played)
             mine = played.get(plain(b["player"]), {})
             b["season"] = list(zip(mine.get("weeks", []), mine.get(b["kind"], [])))
+        else:
+            b["history"] = game_history(b, teams)
+    for b in bets:
         if likely(b) and not b["flag"]:  # List A accepts a small cost, so its limit is looser than List B's
             b["worst_price"] = max(LIST_A_HEAVIEST, worst_price(b["win"], 1 - b["win"] - b.get("push", 0), -LIST_A_MAX_COST))
     list_a, list_b = make_lists(bets)
@@ -185,14 +227,21 @@ def build(now=None, only=None):
             keep = ("event", "game", "home", "away", "kind", "bet", "player", "side", "line", "price", "fair_price", "win", "edge", "worst_price", "model_win")
             draft.append({"number": number, "list": name, "kickoff": b["kickoff"].isoformat(), "price_time": b["price_time"].isoformat(),
                           "why": b["note"].split(". Only one")[0], "risk": risks(b, warnings), "record": b.get("record"),
-                          "season": b.get("season"), **{k: b[k] for k in keep}})
+                          "season": b.get("season"), "history": b.get("history"), **{k: b[k] for k in keep}})
         if not picks:
             text += [empty, ""]
     resting = [t for t, r in flags.items() if "rest starters" in r]
     text += ["## Check before betting", ""]
     text += [f"- May rest starters: {', '.join(resting)}"] if resting else []
     text += [f"- {n}" for n in general] + [f"- Credits left: {credits_left(pull)}"]
-    DRAFT.write_text(json.dumps({"made_at": now.isoformat(), "picks": draft}, indent=1))
+    lines = [{k: b[k] for k in ("event", "game", "kind", "side", "bet", "price", "win", "model_win", "edge", "history")}
+             | {"kickoff": b["kickoff"].isoformat(), "pass": why_not(b), "value": b["flag"]} for b in bets if not b["player"]]
+    text += ["", "## Spreads, totals and moneylines", "", f"All {len(lines)} checked. " + (
+        "None made a list." if not any(d["player"] is None for d in draft) else "The ones that passed are listed above.")]
+    if only:
+        text += [f"- {x['bet']} ({money(x['price'])}): books {x['win']:.0%}, my model {x['model_win']:.0%}. {x['history']}. "
+                 + (f"Pass, {x['pass']}." if x["pass"] else "Passes List A.") for x in lines]
+    DRAFT.write_text(json.dumps({"made_at": now.isoformat(), "picks": draft, "lines": lines}, indent=1))
     return "\n".join(text) + "\n"
 
 

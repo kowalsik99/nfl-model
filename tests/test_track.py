@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from run_week import make_lists, season_record
+from run_week import game_history, make_lists, season_record, tidy_game_bet, why_not
 from track import grade, grade_game, grade_prop, load_log, log, summary, units
 
 NOW = datetime(2026, 12, 20, 12, 0, tzinfo=timezone.utc)
@@ -96,3 +96,20 @@ def test_season_record():
     bet = {"player": "Drew Sample", "kind": "receptions", "line": 1.5, "side": 1}
     assert season_record(bet, played) == (2, 4) and season_record(bet | {"side": 0}, played) == (2, 4)
     assert season_record(bet | {"player": "Nobody"}, played) == (0, 0)
+
+
+def test_moneylines_can_make_list_a():
+    """A fair-priced favorite must not need to beat Pinnacle, which is a List B rule."""
+    b = tidy_game_bet({"game": "g", "kind": "h2h", "side": 0, "bet": "x", "win": 0.62, "push": 0.0, "edge": -0.02, "price": -170,
+                       "sharp_books": 4, "edge_by_book": {"pinnacle": -0.02, "matchbook": -0.02}}) | {"model_win": 0.60}
+    assert make_lists([b])[0] == [b] and make_lists([b])[1] == [] and why_not(b) is None
+    assert "books" in why_not(b | {"win": 0.5}) and "model" in why_not(b | {"model_win": 0.5})
+    assert "-250" in why_not(b | {"price": -300}) and "overpriced" in why_not(b | {"edge": -0.07})
+
+
+def test_game_history():
+    teams = {"Home Bears": [(True, False, True), (False, None, True)], "Away Cats": [(True, True, False)]}
+    say = lambda kind, side: game_history({"kind": kind, "side": side, "home": "Home Bears", "away": "Away Cats"}, teams)
+    assert say("h2h", 0) == "Won 1 of 2 this season" and say("spreads", 0) == "Covered in 0 of 1 this season"
+    assert say("spreads", 1) == "Covered in 1 of 1 this season"
+    assert say("totals", 1) == "Under hit in 1 of 1 Cats games and 0 of 2 Bears games"

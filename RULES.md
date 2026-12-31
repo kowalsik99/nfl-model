@@ -123,6 +123,8 @@ A bet makes List A only if all of these hold:
 - My own stats model says 55% or more. It uses recent usage, the opponent, the expected score, wind, and teammates who are out.
 - The player's season backs it: the bet would have hit in at least 55% of his games, over 8 or more games. Spreads, totals and moneylines have no player record, so they need only the first two.
 - The price is no heavier than -250 (owner's choice) and no more than 5% worse than fair.
+- Game lines need at least two sharp books including Pinnacle to compare with. They do not have to beat Pinnacle's price: that is a List B rule. (Fixed later on 2026-12-31. The first version applied it here by mistake, which shut out every moneyline. No pick was affected. In that day's prices, 6 moneylines from other week 17 games would have qualified.)
+- Main spreads and totals are set near a coin flip, so they can almost never reach 55%. In practice List A will be moneylines and props. Alternate spreads and totals could reach it, but they are not pulled yet.
 
 Ranked by the average of the books' chance and the model's chance.
 
