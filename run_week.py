@@ -3,6 +3,7 @@
 Run:  python run_week.py                 (uses saved prices, spends nothing)
       python run_week.py --pull          (pulls game lines first: 3 credits)
       python run_week.py --pull --props  (also pulls props: 5 credits a game)
+      python run_week.py --only Ravens   (one game: any part of a team name)
 Then: python track.py log                (logs the picks; see track.py)
 """
 import json
@@ -85,7 +86,7 @@ def credits_left(game_pull):
     return max(pulls, key=lambda p: parse(p["pulled_at"]))["credits_left"]
 
 
-def build(now=None):
+def build(now=None, only=None):
     now = now or datetime.now(timezone.utc)
     refresh_if_old()
     pull = pull_odds.load_pull(pull_odds.saved_pulls()[-1])
@@ -97,7 +98,7 @@ def build(now=None):
         model, view, notes = model_views(games)
         bets += [b for g in games for b in compare_game(g, model.spread, view)]
         general += [n for n in notes if "injury report" not in n]
-    bets = [b for b in bets if b["kickoff"] > now]
+    bets = [b for b in bets if b["kickoff"] > now and (only or "").lower() in b["game"].lower()]
 
     full = dict(nfl.load_teams().select("team_abbr", "team_name").iter_rows())
     flags = rest_flags()
@@ -143,6 +144,6 @@ if __name__ == "__main__":
         games, left = pull_props.upcoming()
         print(f"Props: {len(games)} games, at most {len(games) * len(pull_props.MARKETS)} credits. Credits left: {left}")
         pull_props.pull(games, left)
-    report = build()
+    report = build(only=sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None)
     (FOLDER / f"week_{datetime.now(timezone.utc):%Y-%m-%dT%H%MZ}.md").write_text(report)
     print(report)

@@ -7,7 +7,7 @@ A personal NFL betting model. It looks for bets where FanDuel's price is better 
 The odds key is saved as a network secret for api.the-odds-api.com (header `x-api-key`) in the Claude cloud environment, so it is never in this code.
 
 ## Every week
-1. `python run_week.py --pull --props`: pull prices and make List A and List B (3 credits plus 5 a game)
+1. `python run_week.py --pull --props`: pull prices and make List A and List B (3 credits plus 5 a game). Add `--only Ravens` for one game
 2. `python track.py log`: log the picks before kickoff
 3. `python track.py grade`: afterward, fill in results and closing prices and show the record
 

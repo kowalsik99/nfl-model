@@ -3,7 +3,7 @@
 _Last updated: 2026-12-31 (UTC)_
 
 ## Where we are
-**Everything is built. The owner approved steps 1, 2 and 3 on 2026-12-30. Next: the owner says "run this week" (planned for Saturday, January 2, 2027).** No picks are logged yet.
+**Everything is built. The owner approved steps 1, 2 and 3 on 2026-12-30. First pick logged 2026-12-31. Next: the rest of week 17 (planned for Saturday, January 2, 2027).**
 
 - [x] 0.1 Instructions saved as CLAUDE.md, progress file created, pushed to main
 - [x] 0.2 Environment allows api.the-odds-api.com and api.weather.gov
@@ -13,7 +13,15 @@ _Last updated: 2026-12-31 (UTC)_
 - [x] 0.6 `python check_setup.py` on 2026-12-30: NFL stats PASS, odds key PASS (500 credits left, 0 used), weather PASS, GitHub push PASS
 - [ ] Repository made private: owner said on 2026-12-30 they will do it later. Remind them before logging any picks.
 
-## 2026-12-31: "run this week" was asked in a regular Claude chat, not a Code session
+## 2026-12-31: ran tonight's game only (Ravens at Bengals)
+- Pulled 12:30 PM ET, 8 credits, 471 left. Naming books made game lines cost 3 credits, as hoped.
+- 101 FanDuel bets checked. List A: none. List B: Joe Burrow anytime touchdown +490, edge +3.1%. Logged as a paper pick.
+- Added `run_week.py --only Ravens` to report on one game.
+- **The Burrow edge is weak.** Pinnacle posted both yes and no on touchdowns this time, and the rules ignore it. Our usual vig removal on Pinnacle says the bet is bad (-12%). Ask the owner whether to add Pinnacle to the touchdown rule for future picks. Do not change the logged pick.
+- To do: closing price (`python pull_props.py --closing`, about 1 credit, only works after 5:15 PM ET and before 8:15 PM ET), then `python track.py grade` once stats post.
+- The model has Derrick Henry at 78 rushing yards and the books imply 47. He had 26, 40 and 24 in his last three games, so the model looks slow to react. It has 0% weight.
+
+## 2026-12-31 (earlier): "run this week" was asked in a regular Claude chat, not a Code session
 - No prices pulled, 0 credits used, no picks made or logged. That chat cannot reach api.the-odds-api.com or api.weather.gov, and the odds key only exists in the Code environment. NFL stats and GitHub push worked.
 - **Run it from the Code tab with this repository.** Tonight's game only (Ravens at Bengals, 8:15 PM ET): `python pull_props.py --go Ravens`, then `python run_week.py --pull` (8 credits). `run_week.py --props` pulls every game. All other games: Saturday, first kickoff 4:30 PM ET.
 - Starting QBs checked in the news on 2026-12-31:
@@ -53,7 +61,7 @@ _Last updated: 2026-12-31 (UTC)_
 - On 2026-12-30 an early version overwrote the first Ravens-Bengals pull (5 credits lost). Fixed in `saving.py`, with a test.
 
 ## Credit budget (500 a month)
-- Naming 10 books costs the same as one region, so game lines should cost 3 credits a pull instead of 6. CHECK this on the next pull: it is proven for props but not yet run for game lines.
+- Naming 10 books costs the same as one region, so game lines cost 3 credits a pull. Confirmed 2026-12-31.
 - Game lines daily: about 90 a month. Props weekly: 5 credits a game, about 340 a month. Together about 430.
 - Unknown: which day the 500 credits reset.
 
