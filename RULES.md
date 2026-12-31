@@ -136,10 +136,10 @@ What the test showed (`backtest_history.py`, about 60,000 past bets at made-up l
 # Hot parlay rules, written 2026-12-31 before any result
 
 - Legs come only from that week's logged picks, never two on the same player.
-- Two-leg and three-leg: the likeliest combination from the top eight of List A. Long shot: the best-value List B bet plus the two List A bets that give the best price for the risk.
+- Two-leg and three-leg: from the top eight of List A, the combination with the best chance for its price, counting how the legs affect each other. Long shot: the best-value List B bet plus two List A bets, chosen the same way.
 - Legs from different games come first when there are any.
 - Average cost allowed: 2.5% a leg, so 5% for two legs and 7.5% for three.
-- The chance uses the books' numbers and treats legs as unrelated. On about 57,000 same-game pairs of catch bets (2022 through week 16 of 2026) that was right to within about a point. The same held for a catch under with an alternate game under (11,592 pairs, both hit 40.6%, 39.0% if unrelated) and for an underdog with an under (1,379 games, 40.9% against 41.6%). Yards and touchdowns were not checked.
+- The chance uses the books' numbers times the links described below. (An earlier version treated legs as unrelated. On about 57,000 same-game pairs of catch bets (2022 through week 16 of 2026) that was right to within about a point. The same held for a catch under with an alternate game under (11,592 pairs, both hit 40.6%, 39.0% if unrelated) and for an underdog with an under (1,379 games, 40.9% against 41.6%). That check was too rough: see the links.)
 - FanDuel's own same-game parlay price is not in the odds feed. The price shown is the single prices multiplied, so parlays are tracked as hit or miss only, never as profit.
 - Parlays multiply FanDuel's cut. They are here because the owner asked for them, not because they are better bets.
 - Changed the same day: the first version ranked game lines with the model included and built the long shot from the likeliest legs. Parlays logged under that version stay in the log.
@@ -152,3 +152,11 @@ What the test showed (`backtest_history.py`, about 60,000 past bets at made-up l
 - A team's season record at that line is shown but not used. In the test it made no reliable difference.
 
 What the test showed (`backtest_alternates.py`, 1,379 games, 2022 through week 16 of 2026): lines said to hit 65.0% hit 66.7% for spreads and 65.9% for totals, margin of error 1.8%. So the chances are honest. **That does not show the bets make money:** FanDuel charges more for alternates, usually 4% to 6% on this first pull, and past alternate prices are not free.
+
+# How parlay legs affect each other, written 2026-12-31 before any result
+
+- `links.py` measures how often two kinds of bet in the same game hit together, compared with chance, on 2016 through week 16 of 2026. A link that could be luck counts as no link. A pair seen in fewer than 500 games is not allowed in a same-game parlay.
+- Tested by learning on 2016-2021 and predicting 2022 onward. Legs that help each other: said 19.4% as unrelated, 21.4% with links, really hit 20.8%. Legs that hurt each other: 13.0%, 11.6%, 12.1%. Margins of error about 1%.
+- Examples: a top receiver's catch under with a game under 1.06, a top receiver's yards under with a game under 1.10, any touchdown with a game under 0.84, a running back's yards under with his own team covering 0.93.
+- FanDuel's same-game price already allows for links, so a link above 1 is not free money. It only gives a better fair price to compare the app with.
+- The record counts the last version of each parlay logged before kickoff. Earlier versions stay in `data/parlays.csv`.

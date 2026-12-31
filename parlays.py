@@ -14,12 +14,13 @@ from itertools import combinations
 from math import prod
 from pathlib import Path
 
+from links import combined_link
 from odds_math import price_for_edge, to_american, to_decimal, worst_price
 from run_week import DRAFT, hit_chance
 from track import load_log
 
 LOG = Path(__file__).parent / "data" / "parlays.csv"
-FIELDS = ["logged_at", "name", "kickoff", "legs", "chance", "price", "fair_price", "worst_price", "same_game"]
+FIELDS = ["logged_at", "name", "kickoff", "legs", "chance", "price", "fair_price", "worst_price", "same_game", "games"]
 MAX_COST_PER_LEG = 0.025  # a two-leg parlay may be up to 5% overpriced, a three-leg up to 7.5%
 TOP = 8                   # only look at the eight likeliest singles
 JOIN = " + "
@@ -30,24 +31,26 @@ def topic(p):
 
 
 def combine(name, legs):
-    """Chance and price for all legs hitting, treating them as unrelated (checked in RULES.md)."""
-    chance, decimal = prod(p["win"] for p in legs), prod(to_decimal(p["price"]) for p in legs)
-    return {"name": name, "legs": legs, "chance": chance, "price": to_american(decimal), "edge": chance * decimal - 1,
+    """Chance and price for all legs hitting, allowing for how legs in the same game help or hurt each other.
+    None if a pair in the same game was never measured."""
+    link = combined_link(legs)
+    if link is None:
+        return None
+    chance, decimal = prod(p["win"] for p in legs) * link, prod(to_decimal(p["price"]) for p in legs)
+    return {"name": name, "legs": legs, "link": link, "chance": chance, "price": to_american(decimal), "edge": chance * decimal - 1,
             "fair_price": price_for_edge(chance, 1 - chance), "worst_price": worst_price(chance, 1 - chance, -MAX_COST_PER_LEG * len(legs)),
             "same_game": len({p["game"] for p in legs}) < len(legs), "kickoff": min(p["kickoff"] for p in legs)}
 
 
-def likeliest(o):
-    return prod(hit_chance(p) for p in o["legs"])
-
-
-def best(name, choices, size, always=(), score=likeliest):
-    """The top combination that is not too overpriced. Legs from different games win out when there are any."""
+def best(name, choices, size, always=()):
+    """The combination that gives the most for its price. Every leg has already passed the hot list, so
+    each one is likely; what is left to choose is the price and how well the legs fit together.
+    Legs from different games win out when there are any, because FanDuel's price is then known."""
     options = [combine(name, list(always) + list(c)) for c in combinations(choices, size)
                if len({topic(p) for p in (*always, *c)}) == size + len(always)]
-    options = [o for o in options if o["edge"] >= -MAX_COST_PER_LEG * len(o["legs"])]
+    options = [o for o in options if o and o["edge"] >= -MAX_COST_PER_LEG * len(o["legs"])]
     options = [o for o in options if not o["same_game"]] or options
-    return max(options, key=score, default=None)
+    return max(options, key=lambda o: o["edge"], default=None)
 
 
 def make(picks):
@@ -55,7 +58,7 @@ def make(picks):
     value = [p for p in picks if p["list"] == "B" and p["price"] > 0 and p["model_win"] is not None]
     found = [best("Two-leg", likely, 2), best("Three-leg", likely, 3)]
     if value:
-        found.append(best("Long shot", likely, 2, always=[max(value, key=lambda p: p["edge"])], score=lambda o: o["edge"]))
+        found.append(best("Long shot", likely, 2, always=[max(value, key=lambda p: p["edge"])]))
     return [f for f in found if f]
 
 
@@ -66,20 +69,28 @@ def load_parlays(path=LOG):
         return list(csv.DictReader(f))
 
 
+def counted(saved):
+    """The parlays that count for the record: the last version logged before kickoff. A row is replaced by a later
+    one with the same name that shares a game and was logged before the first one kicked off. Nothing is deleted."""
+    replaced = lambda i, p: any(q["name"] == p["name"] and set(q["games"].split(JOIN)) & set(p["games"].split(JOIN))
+                                and datetime.fromisoformat(q["logged_at"]) < datetime.fromisoformat(p["kickoff"]) for q in saved[i + 1:])
+    return [p for i, p in enumerate(saved) if not replaced(i, p)]
+
+
 def log(parlays, picks, now=None, path=LOG):
     """Add parlays. Every leg must already be a logged pick, so the pick log's rules on time and price apply."""
     now, saved, messages = now or datetime.now(timezone.utc), load_parlays(path), []
-    known, have = {(p["game"], p["bet"]) for p in picks}, {(p["kickoff"], p["legs"]) for p in saved}
+    known = {(p["game"], p["bet"]) for p in picks}
     for p in parlays:
         legs = JOIN.join(leg["bet"] for leg in p["legs"])
         if datetime.fromisoformat(p["kickoff"]) <= now:
             messages.append(f"NOT logged, a game already started: {legs}")
         elif any((leg["game"], leg["bet"]) not in known for leg in p["legs"]):
             messages.append(f"NOT logged, a leg is not a logged pick: {legs}")
-        elif (p["kickoff"], legs) in have:
+        elif any((c["name"], c["kickoff"], c["legs"]) == (p["name"], p["kickoff"], legs) for c in counted(saved)):
             messages.append(f"Already logged: {legs}")
         else:
-            saved.append({k: p[k] for k in FIELDS if k in p} | {"legs": legs, "logged_at": now.replace(microsecond=0).isoformat()})
+            saved.append({k: p[k] for k in FIELDS if k in p} | {"legs": legs, "games": JOIN.join(sorted({leg["game"] for leg in p["legs"]})), "logged_at": now.replace(microsecond=0).isoformat()})
             messages.append(f"Logged: {legs}")
     with open(path, "w", newline="") as f:
         writer = csv.DictWriter(f, FIELDS)
@@ -110,6 +121,6 @@ if __name__ == "__main__":
     made = make(logged_picks())
     for p in made:
         print(f"{p['name']}: {JOIN.join(leg['bet'] for leg in p['legs'])}\n  chance {p['chance']:.0%}, about {p['price']:+d}, "
-              f"fair {p['fair_price']:+d}, worst {p['worst_price']:+d}, edge {p['edge']:+.1%}, same game {p['same_game']}")
+              f"fair {p['fair_price']:+d}, worst {p['worst_price']:+d}, edge {p['edge']:+.1%}, link {p['link']:.2f}, same game {p['same_game']}")
     if "log" in sys.argv:
         print("\n".join(log(made, load_log())))

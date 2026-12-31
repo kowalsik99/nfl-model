@@ -35,6 +35,7 @@ _Last updated: 2026-12-31 (UTC)_
 - 2026-12-31: wants bets picked by their chance of hitting, from history, weather, stats and so on, not mainly by price. List A was rebuilt for this (see RULES.md). Lead with List A in the report. List B stays as the value list.
 - 2026-12-31: asked for a private, shareable web page with "Hot" single bets and "Hot" parlays. Built with `make_page.py` and published as a claude.ai artifact titled "Hot NFL bets". Only the owner can share it, from its Share menu. Its link is left out of this public repository: find it with list_artifacts.
 - 2026-12-31: wants spreads, totals and moneylines covered, not only props, and an organized page. The page now has tabs (Bets, Parlays, Game lines, News, Record), and Game lines shows every one checked with the reason it passed or failed.
+- 2026-12-31: asked for more thought on parlays. `links.py` now measures how legs in the same game affect each other, and the picker uses it. Relearn it once a season (about 20 seconds).
 - 2026-12-31: approved alternate spreads and totals. Built in `alternates.py` (2 credits a game). First pull: Ravens at Bengals, 1:55 PM ET, 469 credits left.
 
 ## Step 1: what was built

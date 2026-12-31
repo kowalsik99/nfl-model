@@ -1,7 +1,9 @@
-logged_at,name,kickoff,legs,chance,price,fair_price,worst_price,same_game
-2026-12-31T18:47:34+00:00,Two-leg,2027-01-01T01:16:00+00:00,Zay Flowers under 6.5 receptions + Drew Sample under 1.5 receptions,0.35291129374056174,179,183,170,True
-2026-12-31T18:47:34+00:00,Three-leg,2027-01-01T01:16:00+00:00,Zay Flowers under 6.5 receptions + Drew Sample under 1.5 receptions + Dohnte Meyers over 0.5 receptions,0.2194430693534445,327,356,322,True
-2026-12-31T18:47:34+00:00,Long shot,2027-01-01T01:16:00+00:00,Joe Burrow anytime touchdown + Zay Flowers under 6.5 receptions + Drew Sample under 1.5 receptions,0.06167349990549333,1544,1521,1400,True
-2026-12-31T18:59:21+00:00,Three-leg,2027-01-01T01:16:00+00:00,Baltimore Ravens +15.5 + Zay Flowers under 6.5 receptions + Drew Sample under 1.5 receptions,0.22128291460928634,322,352,319,True
-2026-12-31T18:59:21+00:00,Long shot,2027-01-01T01:16:00+00:00,Joe Burrow anytime touchdown + Baltimore Ravens +15.5 + Under 57.5,0.07302903907138673,1183,1269,1167,True
-2026-12-31T19:00:08+00:00,Three-leg,2027-01-01T01:16:00+00:00,Under 57.5 + Zay Flowers under 6.5 receptions + Drew Sample under 1.5 receptions,0.23519670260122166,300,325,294,True
+logged_at,name,kickoff,legs,chance,price,fair_price,worst_price,same_game,games
+2026-12-31T18:47:34+00:00,Two-leg,2027-01-01T01:16:00+00:00,Zay Flowers under 6.5 receptions + Drew Sample under 1.5 receptions,0.35291129374056174,179,183,170,True,Baltimore Ravens at Cincinnati Bengals
+2026-12-31T18:47:34+00:00,Three-leg,2027-01-01T01:16:00+00:00,Zay Flowers under 6.5 receptions + Drew Sample under 1.5 receptions + Dohnte Meyers over 0.5 receptions,0.2194430693534445,327,356,322,True,Baltimore Ravens at Cincinnati Bengals
+2026-12-31T18:47:34+00:00,Long shot,2027-01-01T01:16:00+00:00,Joe Burrow anytime touchdown + Zay Flowers under 6.5 receptions + Drew Sample under 1.5 receptions,0.06167349990549333,1544,1521,1400,True,Baltimore Ravens at Cincinnati Bengals
+2026-12-31T18:59:21+00:00,Three-leg,2027-01-01T01:16:00+00:00,Baltimore Ravens +15.5 + Zay Flowers under 6.5 receptions + Drew Sample under 1.5 receptions,0.22128291460928634,322,352,319,True,Baltimore Ravens at Cincinnati Bengals
+2026-12-31T18:59:21+00:00,Long shot,2027-01-01T01:16:00+00:00,Joe Burrow anytime touchdown + Baltimore Ravens +15.5 + Under 57.5,0.07302903907138673,1183,1269,1167,True,Baltimore Ravens at Cincinnati Bengals
+2026-12-31T19:00:08+00:00,Three-leg,2027-01-01T01:16:00+00:00,Under 57.5 + Zay Flowers under 6.5 receptions + Drew Sample under 1.5 receptions,0.23519670260122166,300,325,294,True,Baltimore Ravens at Cincinnati Bengals
+2026-12-31T19:09:44+00:00,Two-leg,2027-01-01T01:16:00+00:00,Under 57.5 + Zay Flowers under 6.5 receptions,0.4294624254893948,133,133,122,True,Baltimore Ravens at Cincinnati Bengals
+2026-12-31T19:09:44+00:00,Long shot,2027-01-01T01:16:00+00:00,Joe Burrow anytime touchdown + Zay Flowers under 6.5 receptions + Drew Sample under 1.5 receptions,0.061673499905492875,1544,1521,1400,True,Baltimore Ravens at Cincinnati Bengals

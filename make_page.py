@@ -11,7 +11,7 @@ from pathlib import Path
 
 from compare_prices import EASTERN, money
 from odds_math import implied, to_decimal
-from parlays import load_parlays, logged_picks, make, result
+from parlays import counted, load_parlays, logged_picks, make, result
 from run_week import DRAFT, LIST_A_HEAVIEST, LIST_A_MIN_CHANCE
 from track import load_log
 
@@ -78,8 +78,14 @@ def single(p, notes, games):
 
 def parlay(p):
     legs = "".join(f"<li>{say(leg['bet'], leg['game'])}<b>{money(leg['price'])}</b></li>" for leg in p["legs"])
-    return (f'<article class="parlay"><h3>{p["name"]}</h3>{facts(("Chance to hit", percent(p["chance"])), ("Take it only at", money(p["worst_price"])), ("$10 wins about", f"${10 * (to_decimal(p['price']) - 1):.0f}"))}'
-            f'<ul>{legs}</ul><p class="cap">Fair price {money(p["fair_price"])}. {"The single prices multiply to about" if p["same_game"] else "FanDuel should pay about"} {money(p["price"])}, edge {p["edge"]:+.1%}.</p></article>')
+    if not p["same_game"]:
+        fit = f"FanDuel should pay about {money(p['price'])}, edge {p['edge']:+.1%}."
+    elif p["link"] > 1.01:
+        fit = f"These legs help each other: together they hit about {p['link'] - 1:.0%} more often than separate bets would. The single prices multiply to {money(p['price'])}, but FanDuel may offer less because it knows that too."
+    else:
+        fit = f"The single prices multiply to about {money(p['price'])}." + (" These legs work against each other a little." if p["link"] < 0.99 else " These legs have no clear effect on each other.")
+    return (f'<article class="parlay"><h3>{p["name"]}</h3>{facts(("Chance to hit", percent(p["chance"])), ("Take it only at", money(p["worst_price"])), ("$10 wins at least", f"${10 * (to_decimal(p['worst_price']) - 1):.0f}"))}'
+            f'<ul>{legs}</ul><p class="cap">Fair price {money(p["fair_price"])}. {fit}</p></article>')
 
 
 def verdict(x):
@@ -174,6 +180,6 @@ e.textContent=now>new Date(e.dataset.kickoff)?'The first of these games has star
 
 if __name__ == "__main__":
     draft = json.loads(DRAFT.read_text())
-    text = build(logged_picks(), json.loads((PAGE / "notes.json").read_text()), load_log(), load_parlays(), draft["lines"], draft["lines_checked"])
+    text = build(logged_picks(), json.loads((PAGE / "notes.json").read_text()), load_log(), counted(load_parlays()), draft["lines"], draft["lines_checked"])
     (PAGE / "index.html").write_text(text)
     print(f"Saved page/index.html ({len(text) // 1024} KB)")

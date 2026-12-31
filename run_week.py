@@ -71,6 +71,7 @@ def season_stats():
     for g in games.sort("week").iter_rows(named=True):
         mine = found.setdefault(plain(g["name"]), {k: [] for k in ("weeks", *columns)})
         mine["weeks"].append(g["week"])
+        mine["team"] = g["team"]
         for k, c in columns.items():
             mine[k].append(g[c])
     return found
@@ -216,6 +217,7 @@ def build(now=None, only=None):
         if b["player"]:
             b["record"] = season_record(b, played)
             mine = played.get(plain(b["player"]), {})
+            b["team"] = full.get(mine.get("team"))
             b["season"] = list(zip(mine.get("weeks", []), mine.get(b["kind"], [])))
         else:
             b["history"] = game_history(b, teams)
@@ -242,7 +244,7 @@ def build(now=None, only=None):
             keep = ("event", "game", "home", "away", "kind", "bet", "player", "side", "line", "price", "fair_price", "win", "edge", "worst_price", "model_win")
             draft.append({"number": number, "list": name, "kickoff": b["kickoff"].isoformat(), "price_time": b["price_time"].isoformat(),
                           "why": b["note"].split(". Only one")[0], "risk": risks(b, warnings), "record": b.get("record"),
-                          "season": b.get("season"), "alternate": b.get("alternate", False), "history": b.get("history"), **{k: b[k] for k in keep}})
+                          "season": b.get("season"), "alternate": b.get("alternate", False), "history": b.get("history"), "team": b.get("team"), **{k: b[k] for k in keep}})
         if not picks:
             text += [empty, ""]
     resting = [t for t, r in flags.items() if "rest starters" in r]

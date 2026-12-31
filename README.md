@@ -21,6 +21,8 @@ The odds key is saved as a network secret for api.the-odds-api.com (header `x-ap
 
 `python predict_week.py` shows the model's numbers for this week. `python backtest.py final` reruns the test on past seasons. `python backtest_props.py final` does the same for player projections, and `python replay_props.py` checks that the live version matches.
 
+`python links.py` relearns how bets in the same game help or hurt each other, for parlays.
+
 `python backtest_alternates.py` checks the chances on alternate spreads and totals.
 
 `python backtest_history.py` checks whether a player's season record adds anything to the model.

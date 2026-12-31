@@ -1,0 +1,697 @@
+{
+"cover|cover|other": {
+"error": 0.0266,
+"games": 3001,
+"link": 0.7563
+},
+"cover|pass_yds|other": {
+"error": 0.0293,
+"games": 2187,
+"link": 0.9954
+},
+"cover|pass_yds|same": {
+"error": 0.0309,
+"games": 2159,
+"link": 0.9606
+},
+"cover|rec_yds middle|other": {
+"error": 0.022,
+"games": 3000,
+"link": 1.0004
+},
+"cover|rec_yds middle|same": {
+"error": 0.0225,
+"games": 2993,
+"link": 0.9914
+},
+"cover|rec_yds small|other": {
+"error": 0.0188,
+"games": 3001,
+"link": 0.9954
+},
+"cover|rec_yds small|same": {
+"error": 0.018,
+"games": 2999,
+"link": 1.0061
+},
+"cover|rec_yds top|other": {
+"error": 0.0234,
+"games": 2632,
+"link": 1.0226
+},
+"cover|rec_yds top|same": {
+"error": 0.0279,
+"games": 2626,
+"link": 0.941
+},
+"cover|receptions middle|other": {
+"error": 0.0231,
+"games": 2988,
+"link": 0.974
+},
+"cover|receptions middle|same": {
+"error": 0.0205,
+"games": 2984,
+"link": 1.0173
+},
+"cover|receptions small|other": {
+"error": 0.022,
+"games": 2954,
+"link": 0.9874
+},
+"cover|receptions small|same": {
+"error": 0.0201,
+"games": 2944,
+"link": 1.0191
+},
+"cover|receptions top|other": {
+"error": 0.0255,
+"games": 2675,
+"link": 0.9829
+},
+"cover|receptions top|same": {
+"error": 0.0244,
+"games": 2658,
+"link": 0.9975
+},
+"cover|rush_yds|other": {
+"error": 0.016,
+"games": 3001,
+"link": 1.0716
+},
+"cover|rush_yds|same": {
+"error": 0.0241,
+"games": 2999,
+"link": 0.9272
+},
+"cover|td|other": {
+"error": 0.0484,
+"games": 3001,
+"link": 0.8842
+},
+"cover|td|same": {
+"error": 0.0369,
+"games": 2999,
+"link": 1.1258
+},
+"cover|under|game": {
+"error": 0.0171,
+"games": 3001,
+"link": 1.0007
+},
+"cover|win|other": {
+"error": 0.0339,
+"games": 3001,
+"link": 0.5692
+},
+"cover|win|same": {
+"error": 0.0,
+"games": 3001,
+"link": 1.4288
+},
+"pass_yds|pass_yds|other": {
+"error": 0.0668,
+"games": 771,
+"link": 1.109
+},
+"pass_yds|rec_yds middle|other": {
+"error": 0.0352,
+"games": 2159,
+"link": 1.0318
+},
+"pass_yds|rec_yds middle|same": {
+"error": 0.019,
+"games": 2159,
+"link": 1.2067
+},
+"pass_yds|rec_yds small|other": {
+"error": 0.0302,
+"games": 2163,
+"link": 1.0076
+},
+"pass_yds|rec_yds small|same": {
+"error": 0.023,
+"games": 2165,
+"link": 1.0934
+},
+"pass_yds|rec_yds top|other": {
+"error": 0.0415,
+"games": 1621,
+"link": 1.0462
+},
+"pass_yds|rec_yds top|same": {
+"error": 0.013,
+"games": 1667,
+"link": 1.276
+},
+"pass_yds|receptions middle|other": {
+"error": 0.0367,
+"games": 2103,
+"link": 1.0057
+},
+"pass_yds|receptions middle|same": {
+"error": 0.0248,
+"games": 2110,
+"link": 1.1641
+},
+"pass_yds|receptions small|other": {
+"error": 0.0365,
+"games": 1973,
+"link": 0.9962
+},
+"pass_yds|receptions small|same": {
+"error": 0.0299,
+"games": 1976,
+"link": 1.087
+},
+"pass_yds|receptions top|other": {
+"error": 0.0446,
+"games": 1668,
+"link": 1.0163
+},
+"pass_yds|receptions top|same": {
+"error": 0.0253,
+"games": 1659,
+"link": 1.2102
+},
+"pass_yds|rush_yds|other": {
+"error": 0.0336,
+"games": 2187,
+"link": 0.9987
+},
+"pass_yds|rush_yds|same": {
+"error": 0.0357,
+"games": 2186,
+"link": 0.9475
+},
+"pass_yds|td|other": {
+"error": 0.0757,
+"games": 2187,
+"link": 0.9066
+},
+"pass_yds|td|same": {
+"error": 0.0728,
+"games": 2187,
+"link": 0.8538
+},
+"pass_yds|under|game": {
+"error": 0.0032,
+"games": 2187,
+"link": 1.1833
+},
+"pass_yds|win|other": {
+"error": 0.044,
+"games": 2187,
+"link": 0.9863
+},
+"pass_yds|win|same": {
+"error": 0.0385,
+"games": 2159,
+"link": 1.02
+},
+"rec_yds middle|rec_yds middle|other": {
+"error": 0.0279,
+"games": 2881,
+"link": 1.0054
+},
+"rec_yds middle|rec_yds middle|same": {
+"error": 0.0276,
+"games": 2940,
+"link": 0.9942
+},
+"rec_yds middle|rec_yds small|other": {
+"error": 0.0231,
+"games": 3000,
+"link": 1.0005
+},
+"rec_yds middle|rec_yds small|same": {
+"error": 0.023,
+"games": 3000,
+"link": 0.9951
+},
+"rec_yds middle|rec_yds top|other": {
+"error": 0.0302,
+"games": 2630,
+"link": 1.0181
+},
+"rec_yds middle|rec_yds top|same": {
+"error": 0.0326,
+"games": 2586,
+"link": 0.978
+},
+"rec_yds middle|receptions middle|other": {
+"error": 0.0271,
+"games": 2968,
+"link": 1.0025
+},
+"rec_yds middle|receptions middle|same": {
+"error": 0.0268,
+"games": 2974,
+"link": 1.006
+},
+"rec_yds middle|receptions small|other": {
+"error": 0.0268,
+"games": 2947,
+"link": 0.997
+},
+"rec_yds middle|receptions small|same": {
+"error": 0.0264,
+"games": 2943,
+"link": 0.993
+},
+"rec_yds middle|receptions top|other": {
+"error": 0.0305,
+"games": 2656,
+"link": 1.0098
+},
+"rec_yds middle|receptions top|same": {
+"error": 0.0314,
+"games": 2634,
+"link": 0.9949
+},
+"rec_yds middle|rush_yds|other": {
+"error": 0.026,
+"games": 3000,
+"link": 0.9952
+},
+"rec_yds middle|rush_yds|same": {
+"error": 0.0267,
+"games": 3000,
+"link": 0.978
+},
+"rec_yds middle|td|other": {
+"error": 0.0558,
+"games": 3000,
+"link": 0.9711
+},
+"rec_yds middle|td|same": {
+"error": 0.0561,
+"games": 3000,
+"link": 0.9947
+},
+"rec_yds middle|under|game": {
+"error": 0.018,
+"games": 3000,
+"link": 1.0533
+},
+"rec_yds middle|win|other": {
+"error": 0.0312,
+"games": 3000,
+"link": 1.0042
+},
+"rec_yds middle|win|same": {
+"error": 0.0316,
+"games": 2993,
+"link": 0.9972
+},
+"rec_yds small|rec_yds small|other": {
+"error": 0.0195,
+"games": 2911,
+"link": 0.9987
+},
+"rec_yds small|rec_yds small|same": {
+"error": 0.0194,
+"games": 2976,
+"link": 0.9978
+},
+"rec_yds small|rec_yds top|other": {
+"error": 0.0261,
+"games": 2620,
+"link": 1.002
+},
+"rec_yds small|rec_yds top|same": {
+"error": 0.0268,
+"games": 2611,
+"link": 0.9893
+},
+"rec_yds small|receptions middle|other": {
+"error": 0.023,
+"games": 2983,
+"link": 0.9914
+},
+"rec_yds small|receptions middle|same": {
+"error": 0.0223,
+"games": 2983,
+"link": 1.0
+},
+"rec_yds small|receptions small|other": {
+"error": 0.0225,
+"games": 2886,
+"link": 1.0028
+},
+"rec_yds small|receptions small|same": {
+"error": 0.0227,
+"games": 2932,
+"link": 0.994
+},
+"rec_yds small|receptions top|other": {
+"error": 0.0265,
+"games": 2659,
+"link": 0.9931
+},
+"rec_yds small|receptions top|same": {
+"error": 0.026,
+"games": 2659,
+"link": 1.0021
+},
+"rec_yds small|rush_yds|other": {
+"error": 0.0217,
+"games": 3001,
+"link": 0.9995
+},
+"rec_yds small|rush_yds|same": {
+"error": 0.0224,
+"games": 3001,
+"link": 0.985
+},
+"rec_yds small|td|other": {
+"error": 0.0471,
+"games": 3001,
+"link": 0.9837
+},
+"rec_yds small|td|same": {
+"error": 0.0461,
+"games": 3001,
+"link": 1.0069
+},
+"rec_yds small|under|game": {
+"error": 0.0162,
+"games": 3001,
+"link": 1.0245
+},
+"rec_yds small|win|other": {
+"error": 0.0273,
+"games": 3001,
+"link": 0.9845
+},
+"rec_yds small|win|same": {
+"error": 0.0255,
+"games": 2999,
+"link": 1.0158
+},
+"rec_yds top|rec_yds top|other": {
+"error": 0.043,
+"games": 1380,
+"link": 1.0303
+},
+"rec_yds top|rec_yds top|same": {
+"error": 0.0539,
+"games": 953,
+"link": 0.9872
+},
+"rec_yds top|receptions middle|other": {
+"error": 0.0308,
+"games": 2588,
+"link": 1.0046
+},
+"rec_yds top|receptions middle|same": {
+"error": 0.0324,
+"games": 2514,
+"link": 0.984
+},
+"rec_yds top|receptions small|other": {
+"error": 0.0313,
+"games": 2455,
+"link": 0.9983
+},
+"rec_yds top|receptions small|same": {
+"error": 0.0321,
+"games": 2435,
+"link": 0.9848
+},
+"rec_yds top|receptions top|other": {
+"error": 0.0383,
+"games": 1885,
+"link": 1.0085
+},
+"rec_yds top|receptions top|same": {
+"error": 0.0431,
+"games": 1522,
+"link": 0.9912
+},
+"rec_yds top|rush_yds|other": {
+"error": 0.0306,
+"games": 2632,
+"link": 0.9799
+},
+"rec_yds top|rush_yds|same": {
+"error": 0.0302,
+"games": 2632,
+"link": 0.9864
+},
+"rec_yds top|td|other": {
+"error": 0.0633,
+"games": 2632,
+"link": 0.9632
+},
+"rec_yds top|td|same": {
+"error": 0.0652,
+"games": 2632,
+"link": 0.977
+},
+"rec_yds top|under|game": {
+"error": 0.0173,
+"games": 2632,
+"link": 1.096
+},
+"rec_yds top|win|other": {
+"error": 0.0344,
+"games": 2632,
+"link": 1.0764
+},
+"rec_yds top|win|same": {
+"error": 0.0361,
+"games": 2626,
+"link": 0.9346
+},
+"receptions middle|receptions middle|other": {
+"error": 0.0289,
+"games": 2677,
+"link": 0.9821
+},
+"receptions middle|receptions middle|same": {
+"error": 0.0263,
+"games": 2830,
+"link": 1.0217
+},
+"receptions middle|receptions small|other": {
+"error": 0.0264,
+"games": 2917,
+"link": 0.9913
+},
+"receptions middle|receptions small|same": {
+"error": 0.0256,
+"games": 2902,
+"link": 0.9983
+},
+"receptions middle|receptions top|other": {
+"error": 0.0312,
+"games": 2633,
+"link": 0.9945
+},
+"receptions middle|receptions top|same": {
+"error": 0.0307,
+"games": 2561,
+"link": 1.0125
+},
+"receptions middle|rush_yds|other": {
+"error": 0.0256,
+"games": 2988,
+"link": 0.998
+},
+"receptions middle|rush_yds|same": {
+"error": 0.0265,
+"games": 2987,
+"link": 0.9741
+},
+"receptions middle|td|other": {
+"error": 0.0555,
+"games": 2988,
+"link": 0.9708
+},
+"receptions middle|td|same": {
+"error": 0.0546,
+"games": 2988,
+"link": 1.0152
+},
+"receptions middle|under|game": {
+"error": 0.019,
+"games": 2988,
+"link": 1.0343
+},
+"receptions middle|win|other": {
+"error": 0.0322,
+"games": 2988,
+"link": 0.968
+},
+"receptions middle|win|same": {
+"error": 0.0295,
+"games": 2984,
+"link": 1.0363
+},
+"receptions small|receptions small|other": {
+"error": 0.0298,
+"games": 2266,
+"link": 1.0013
+},
+"receptions small|receptions small|same": {
+"error": 0.0284,
+"games": 2494,
+"link": 0.9982
+},
+"receptions small|receptions top|other": {
+"error": 0.032,
+"games": 2505,
+"link": 0.9843
+},
+"receptions small|receptions top|same": {
+"error": 0.03,
+"games": 2490,
+"link": 1.009
+},
+"receptions small|rush_yds|other": {
+"error": 0.0249,
+"games": 2954,
+"link": 0.9997
+},
+"receptions small|rush_yds|same": {
+"error": 0.0259,
+"games": 2953,
+"link": 0.9792
+},
+"receptions small|td|other": {
+"error": 0.0541,
+"games": 2954,
+"link": 0.9856
+},
+"receptions small|td|same": {
+"error": 0.0531,
+"games": 2954,
+"link": 1.011
+},
+"receptions small|under|game": {
+"error": 0.0193,
+"games": 2954,
+"link": 1.0215
+},
+"receptions small|win|other": {
+"error": 0.0321,
+"games": 2954,
+"link": 0.9672
+},
+"receptions small|win|same": {
+"error": 0.0286,
+"games": 2944,
+"link": 1.0325
+},
+"receptions top|receptions top|other": {
+"error": 0.047,
+"games": 1409,
+"link": 0.985
+},
+"receptions top|receptions top|same": {
+"error": 0.0479,
+"games": 1198,
+"link": 1.0002
+},
+"receptions top|rush_yds|other": {
+"error": 0.0293,
+"games": 2675,
+"link": 0.997
+},
+"receptions top|rush_yds|same": {
+"error": 0.0298,
+"games": 2673,
+"link": 0.9762
+},
+"receptions top|td|other": {
+"error": 0.0628,
+"games": 2675,
+"link": 0.9615
+},
+"receptions top|td|same": {
+"error": 0.0642,
+"games": 2675,
+"link": 0.9909
+},
+"receptions top|under|game": {
+"error": 0.0207,
+"games": 2675,
+"link": 1.0569
+},
+"receptions top|win|other": {
+"error": 0.0368,
+"games": 2675,
+"link": 0.9936
+},
+"receptions top|win|same": {
+"error": 0.0337,
+"games": 2658,
+"link": 1.0093
+},
+"rush_yds|rush_yds|other": {
+"error": 0.0257,
+"games": 3000,
+"link": 0.9725
+},
+"rush_yds|rush_yds|same": {
+"error": 0.0252,
+"games": 3001,
+"link": 0.9839
+},
+"rush_yds|td|other": {
+"error": 0.0517,
+"games": 3001,
+"link": 1.0137
+},
+"rush_yds|td|same": {
+"error": 0.0535,
+"games": 3001,
+"link": 0.9995
+},
+"rush_yds|under|game": {
+"error": 0.0182,
+"games": 3001,
+"link": 1.0304
+},
+"rush_yds|win|other": {
+"error": 0.0249,
+"games": 3001,
+"link": 1.099
+},
+"rush_yds|win|same": {
+"error": 0.0327,
+"games": 2999,
+"link": 0.902
+},
+"td|td|other": {
+"error": 0.1126,
+"games": 3001,
+"link": 1.0354
+},
+"td|td|same": {
+"error": 0.1094,
+"games": 3001,
+"link": 0.8964
+},
+"td|under|game": {
+"error": 0.0485,
+"games": 3001,
+"link": 0.8402
+},
+"td|win|other": {
+"error": 0.0681,
+"games": 3001,
+"link": 0.8124
+},
+"td|win|same": {
+"error": 0.0542,
+"games": 2999,
+"link": 1.1739
+},
+"under|win|game": {
+"error": 0.0246,
+"games": 3001,
+"link": 1.0001
+}
+}
