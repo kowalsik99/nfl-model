@@ -19,6 +19,8 @@ The odds key is saved as a network secret for api.the-odds-api.com (header `x-ap
 
 `python predict_week.py` shows the model's numbers for this week. `python backtest.py final` reruns the test on past seasons. `python backtest_props.py final` does the same for player projections, and `python replay_props.py` checks that the live version matches.
 
+`python backtest_history.py` checks whether a player's season record adds anything to the model.
+
 `python key_numbers.py` relearns the key-number table. `python -m pytest` runs the tests.
 
 ## Files

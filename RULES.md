@@ -96,8 +96,8 @@ Written 2026-12-30, before the first pick was logged.
 
 ## The two lists
 - **List B, best value:** every bet that passes the flagging rules above, best edge first.
-- **List A, most likely to hit:** win chance of 55% or more, price no heavier than -250 (owner's choice), and FanDuel's price at least as good as fair (edge of 0 or more), using the same number of trusted books as a flagged bet. Longer shots and bad prices are left out even if that leaves the list empty.
-- One bet per player and one side bet (spread or moneyline) per game, whichever has the bigger edge, so one opinion is not counted twice.
+- **List A, most likely to hit:** changed 2026-12-31, see the end of this file.
+- One bet per player and one side bet (spread or moneyline) per game, whichever ranks higher on that list, so one opinion is not counted twice.
 - An empty list is a valid answer.
 
 ## Logging
@@ -113,3 +113,20 @@ Written 2026-12-30, before the first pick was logged.
 - **First real sign:** at least 100 picks with a known closing price, and the average edge at the close above zero by more than the margin of error.
 - **Proof of profit:** ROI above zero by more than the margin of error. For a 3% edge that takes roughly 4,000 bets, so the closing line is the practical test.
 - Until the first sign is met, this is paper tracking.
+
+# List A rule, changed 2026-12-31
+
+The owner wants bets chosen by their chance of hitting, using history, weather, stats and so on, not mainly by price. No List A pick had been logged under the old rule. The new rule was written after seeing that night's prices but before any result.
+
+A bet makes List A only if all of these hold:
+- The other books' prices say 55% or more.
+- My own stats model says 55% or more. It uses recent usage, the opponent, the expected score, wind, and teammates who are out.
+- The player's season backs it: the bet would have hit in at least 55% of his games, over 8 or more games. Spreads, totals and moneylines have no player record, so they need only the first two.
+- The price is no heavier than -250 (owner's choice) and no more than 5% worse than fair.
+
+Ranked by the average of the books' chance and the model's chance.
+
+What the test showed (`backtest_history.py`, about 60,000 past bets at made-up lines, 2022 through week 16 of 2026):
+- Bets the model put at 55-75% were said to hit 64.4% and hit 63.9%.
+- When the season record agreed (55% or more), results matched the model. When it did not, they hit 2 to 3 points less than the model said.
+- **This does not show List A makes money.** The lines were made up, because past prop prices are not free. These bets are usually priced slightly worse than fair, so the honest expectation is many wins and a small loss over time until results show otherwise.

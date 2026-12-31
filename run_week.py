@@ -12,19 +12,25 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import nflreadpy as nfl
+import polars as pl
 
 import pull_odds
 import pull_props
 from compare_prices import MIN_EDGE as GAME_EDGE, OLD_AFTER_HOURS, compare, eastern, is_flagged, model_inputs, money, parse
-from compare_props import compare_game, latest_games, model_views
-from nfl_data import refresh_if_old
+from compare_props import compare_game, latest_games, model_views, plain
+from key_numbers import chances
+from nfl_data import current_season, load, refresh_if_old
+from odds_math import worst_price
 from saving import read
 from stakes import rest_flags
 
 FOLDER = Path(__file__).parent / "reports"
 DRAFT = Path(__file__).parent / "data" / "draft_picks.json"
+# List A rules (see RULES.md): the books, my stats model and the player's season must all point the same way
 LIST_A_MIN_CHANCE = 0.55
 LIST_A_HEAVIEST = -250
+LIST_A_MAX_COST = 0.05  # skip a bet that is overpriced by more than this
+MIN_GAMES = 8           # a season record from fewer games means little
 
 
 def tidy_game_bet(b):
@@ -39,10 +45,51 @@ def tidy_game_bet(b):
     }
 
 
-def one_per_opinion(bets):
-    """Keep the best-edge bet per player, and one side bet per game."""
+def model_chance(b, models):
+    """The game model's own win chance for a spread, total or moneyline, before any blending with the books."""
+    m = models.get((b["home"], b["away"]))
+    if m is None:
+        return None
+    kind = "total" if b["kind"] == "totals" else "spread"
+    above, push, below = chances(m[kind], b["line"], kind)
+    return (above, below)[b["side"]] / (1 - push)
+
+
+def season_record(b, played):
+    """(times this bet would have hit, games) this season, counting games where he played but had no stats."""
+    values = played.get(plain(b["player"]), {}).get(b["kind"], [])
+    return sum((v > b["line"]) == (b["side"] == 0) for v in values), len(values)
+
+
+def season_stats():
+    """{player: {stat: [every game this season]}}"""
+    columns = {"pass_yds": "passing_yards", "rush_yds": "rushing_yards", "rec_yds": "receiving_yards", "receptions": "receptions", "td": "td"}
+    games = load("player_games").filter(pl.col("season") == current_season()).with_columns(td=pl.col("rushing_tds") + pl.col("receiving_tds"))
+    found = {}
+    for g in games.sort("week").iter_rows(named=True):
+        mine = found.setdefault(plain(g["name"]), {k: [] for k in columns})
+        for k, c in columns.items():
+            mine[k].append(g[c])
+    return found
+
+
+def hit_chance(b):
+    """The average of what the books say and what my stats model says."""
+    return (b["win"] + b["model_win"]) / 2
+
+
+def likely(b):
+    """List A: everything has to agree. A game bet has no player record, so it needs the books and the model."""
+    hits, games = b.get("record") or (0, 0)
+    return (b["trusted"] and b["win"] >= LIST_A_MIN_CHANCE and (b["model_win"] or 0) >= LIST_A_MIN_CHANCE
+            and (b["player"] is None or (games >= MIN_GAMES and hits / games >= LIST_A_MIN_CHANCE))
+            and b["edge"] >= -LIST_A_MAX_COST and (b["price"] > 0 or b["price"] >= LIST_A_HEAVIEST))
+
+
+def one_per_opinion(bets, score=lambda b: b["edge"]):
+    """Keep the best bet per player, and one side bet per game."""
     best = {}
-    for b in sorted(bets, key=lambda b: -b["edge"]):
+    for b in sorted(bets, key=lambda b: -score(b)):
         topic = b["player"] or ("total" if b["kind"] == "totals" else "side")
         best.setdefault((b["game"], topic), b)
     return list(best.values())
@@ -50,9 +97,8 @@ def one_per_opinion(bets):
 
 def make_lists(bets):
     list_b = one_per_opinion([b for b in bets if b["flag"]])
-    list_a = one_per_opinion([b for b in bets if b["trusted"] and b["edge"] >= 0 and b["win"] >= LIST_A_MIN_CHANCE
-                              and (b["price"] > 0 or b["price"] >= LIST_A_HEAVIEST)])
-    return sorted(list_a, key=lambda b: -b["win"]), sorted(list_b, key=lambda b: -b["edge"])
+    list_a = one_per_opinion([b for b in bets if likely(b)], hit_chance)
+    return sorted(list_a, key=lambda b: -hit_chance(b)), sorted(list_b, key=lambda b: -b["edge"])
 
 
 def risks(b, warnings):
@@ -73,8 +119,11 @@ def risks(b, warnings):
 
 def block(b, number, warnings, now):
     age = (now - b["price_time"]).total_seconds() / 3600
+    model = "no projection" if b["model_win"] is None else f"{b['model_win']:.0%}"
+    record = [f"- This season: would have hit in {b['record'][0]} of {b['record'][1]} games"] if b.get("record") and b["record"][1] else []
     return [f"**{number}. {b['bet']} ({money(b['price'])})**", f"{b['game']}, {eastern(b['kickoff'])}",
-            f"- Fair price: {money(b['fair_price'])}", f"- Win chance: {b['win']:.0%}", f"- Edge: {b['edge']:+.1%}",
+            f"- Win chance: {b['win']:.0%} from the books, {model} from my stats model", *record,
+            f"- Fair price: {money(b['fair_price'])}", f"- Edge: {b['edge']:+.1%}",
             f"- Worst price to take: {money(b['worst_price'])}", f"- Why: {b['note'].split('. Only one')[0]}",
             f"- Could be wrong: {risks(b, warnings)}",
             f"- Price pulled: {eastern(b['price_time'])}" + (f" **(OLD: {age:.0f} hours ago)**" if age > OLD_AFTER_HOURS else ""), ""]
@@ -92,7 +141,7 @@ def build(now=None, only=None):
     pull = pull_odds.load_pull(pull_odds.saved_pulls()[-1])
     models, warnings = model_inputs()
     general = warnings.pop(None, [])
-    bets = [tidy_game_bet(b) for b in compare(pull, models)]
+    bets = [tidy_game_bet(b) | {"model_win": model_chance(b, models)} for b in compare(pull, models)]
     games = latest_games()
     if games:
         model, view, notes = model_views(games)
@@ -107,12 +156,18 @@ def build(now=None, only=None):
             if full.get(team) in (home, away):
                 warnings.setdefault(f"{away} at {home}", []).append(f"{team} {reason}")
 
+    played = season_stats()
+    for b in bets:
+        if b["player"]:
+            b["record"] = season_record(b, played)
+        if likely(b) and not b["flag"]:  # List A accepts a small cost, so its limit is looser than List B's
+            b["worst_price"] = max(LIST_A_HEAVIEST, worst_price(b["win"], 1 - b["win"] - b.get("push", 0), -LIST_A_MAX_COST))
     list_a, list_b = make_lists(bets)
     listed = len({b["game"] for b in bets if b["player"]})
     text = ["# This week's picks", "", f"{len(bets)} FanDuel bets checked, props from {listed} games.", "",
             "## List A: most likely to hit", ""]
     draft = []
-    for name, picks, empty in (("A", list_a, "None. Nothing at 55% or better is fairly priced."),
+    for name, picks, empty in (("A", list_a, "None. Nothing had the books, my model and the season all agreeing."),
                                ("B", list_b, "None. No good bets this week.")):
         if name == "B":
             text += ["## List B: best value", ""]

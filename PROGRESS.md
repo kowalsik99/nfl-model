@@ -15,7 +15,7 @@ _Last updated: 2026-12-31 (UTC)_
 
 ## 2026-12-31: ran tonight's game only (Ravens at Bengals)
 - Pulled 12:30 PM ET, 8 credits, 471 left. Naming books made game lines cost 3 credits, as hoped.
-- 101 FanDuel bets checked. List A: none. List B: Joe Burrow anytime touchdown +490, edge +3.1%. Logged as a paper pick.
+- 101 FanDuel bets checked. List B: Joe Burrow anytime touchdown +490, edge +3.1%. List A, after the rule change: Flowers under 6.5 catches, Sample under 1.5, Meyers over 0.5, Andrews under 3.5. All five logged as paper picks.
 - Added `run_week.py --only Ravens` to report on one game.
 - **The Burrow edge is weak.** Pinnacle posted both yes and no on touchdowns this time, and the rules ignore it. Our usual vig removal on Pinnacle says the bet is bad (-12%). Ask the owner whether to add Pinnacle to the touchdown rule for future picks. Do not change the logged pick.
 - To do: closing price (`python pull_props.py --closing`, about 1 credit, only works after 5:15 PM ET and before 8:15 PM ET), then `python track.py grade` once stats post.
@@ -32,6 +32,8 @@ _Last updated: 2026-12-31 (UTC)_
 
 ## Owner's choices
 - List A: no favorites heavier than -250.
+- 2026-12-31: wants bets picked by their chance of hitting, from history, weather, stats and so on, not mainly by price. List A was rebuilt for this (see RULES.md). Lead with List A in the report. List B stays as the value list.
+- 2026-12-31: asked whether to build an app. Suggested a simple private page. Waiting for an answer.
 
 ## Step 1: what was built
 - `pull_odds.py` saves every pull in `data/odds/game_lines` (6 credits). It refuses a second pull within 12 hours unless given `--force`.

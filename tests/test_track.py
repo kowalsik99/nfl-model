@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from run_week import make_lists
+from run_week import make_lists, season_record
 from track import grade, grade_game, grade_prop, load_log, log, summary, units
 
 NOW = datetime(2026, 12, 20, 12, 0, tzinfo=timezone.utc)
@@ -73,12 +73,26 @@ def test_grade_a_real_finished_game(tmp_path):
 
 
 def test_lists_follow_the_rules():
-    base = {"game": "g", "kind": "spreads", "player": None, "trusted": True, "flag": False}
-    bets = [base | {"bet": "solid", "win": 0.60, "edge": 0.01, "price": -148},
-            base | {"bet": "too heavy", "game": "g2", "win": 0.80, "edge": 0.03, "price": -380, "flag": True},
-            base | {"bet": "bad price", "game": "g3", "win": 0.65, "edge": -0.02, "price": -200},
-            base | {"bet": "same side", "win": 0.42, "edge": 0.05, "price": 150, "flag": True, "kind": "h2h"},
-            base | {"bet": "not trusted", "game": "g4", "win": 0.7, "edge": 0.02, "price": -200, "trusted": False}]
+    base = {"game": "g", "kind": "receptions", "trusted": True, "flag": False, "win": 0.60, "model_win": 0.60, "edge": -0.02,
+            "price": -160, "record": (10, 14)}
+    bets = [base | {"player": "a", "bet": "all agree"},
+            base | {"player": "b", "bet": "likelier", "win": 0.66},
+            base | {"player": "c", "bet": "too heavy", "win": 0.80, "edge": 0.03, "price": -380, "flag": True},
+            base | {"player": "d", "bet": "overpriced", "edge": -0.08},
+            base | {"player": "e", "bet": "model disagrees", "model_win": 0.50},
+            base | {"player": "f", "bet": "no projection", "model_win": None},
+            base | {"player": "g", "bet": "season disagrees", "record": (6, 14)},
+            base | {"player": "h", "bet": "too few games", "record": (4, 4)},
+            base | {"player": "i", "bet": "not trusted", "trusted": False},
+            base | {"player": None, "record": None, "kind": "h2h", "bet": "value side", "win": 0.42, "edge": 0.05, "price": 150, "flag": True},
+            base | {"player": None, "record": None, "kind": "h2h", "game": "g2", "bet": "likely side", "win": 0.62}]
     a, b = make_lists(bets)
-    assert [x["bet"] for x in a] == ["solid"]
-    assert [x["bet"] for x in b] == ["same side", "too heavy"]
+    assert [x["bet"] for x in a] == ["likelier", "likely side", "all agree"]
+    assert [x["bet"] for x in b] == ["value side", "too heavy"]
+
+
+def test_season_record():
+    played = {"drew sample": {"receptions": [3, 0, 1, 2]}}  # the 0 is a game he played without a catch
+    bet = {"player": "Drew Sample", "kind": "receptions", "line": 1.5, "side": 1}
+    assert season_record(bet, played) == (2, 4) and season_record(bet | {"side": 0}, played) == (2, 4)
+    assert season_record(bet | {"player": "Nobody"}, played) == (0, 0)
