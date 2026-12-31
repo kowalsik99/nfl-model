@@ -11,7 +11,7 @@ _Last updated: 2026-12-31 (UTC)_
 - [x] 0.4 Key saved in the Default environment. Changed from the original plan: it is a network secret (sent as the x-api-key header), not an ODDS_API_KEY variable, because the owner could not find the settings menu on the phone. Claude's code never sees the key.
 - [x] 0.5 New session not needed: the key worked right away
 - [x] 0.6 `python check_setup.py` on 2026-12-30: NFL stats PASS, odds key PASS (500 credits left, 0 used), weather PASS, GitHub push PASS
-- [ ] Repository made private: owner said on 2026-12-30 they will do it later. Remind them before logging any picks.
+- [x] Repository stays public: owner said on 2026-12-31 that is fine. Push prices and picks to main without asking again.
 
 ## 2026-12-31: ran tonight's game only (Ravens at Bengals)
 - Pulled 12:30 PM ET, 8 credits, 471 left. Naming books made game lines cost 3 credits, as hoped.
@@ -67,7 +67,7 @@ _Last updated: 2026-12-31 (UTC)_
 - Game lines daily: about 90 a month. Props weekly: 5 credits a game, about 340 a month. Together about 430.
 - Unknown: which day the 500 credits reset.
 
-**Repository privacy:** owner decided on 2026-12-30 to make it private. Claude's session is blocked from changing this, so the owner has to do it in GitHub settings. Still public at last check. Confirm it is private before saving any prices or picks.
+**Repository privacy:** settled 2026-12-31. The owner is fine with the repository being public, including prices and picks.
 
 **Sharing:** owner wants to share the results with a couple of people. The odds key must never be shared.
 
@@ -75,7 +75,7 @@ _Last updated: 2026-12-31 (UTC)_
 - [x] Step 1: price comparison (owner approved 2026-12-30)
 - [x] Step 2: game model built and tested 2026-12-30 (owner approved 2026-12-30)
 - [x] Step 3: player props built and tested (owner approved 2026-12-30)
-- [x] Weekly report, pick log, grading and closing-line tracking built 2026-12-30. Remind the owner about repository privacy before the first logged pick.
+- [x] Weekly report, pick log, grading and closing-line tracking built 2026-12-30.
 - [ ] Pull the other week 17 props after the final injury reports (14 games, about 70 credits, already approved as part of the 80)
 
 ## When the owner says "run this week"
