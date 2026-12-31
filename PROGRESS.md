@@ -1,6 +1,6 @@
 # Progress
 
-_Last updated: 2026-12-30 (UTC)_
+_Last updated: 2026-12-31 (UTC)_
 
 ## Where we are
 **Everything is built. The owner approved steps 1, 2 and 3 on 2026-12-30. Next: the owner says "run this week" (planned for Saturday, January 2, 2027).** No picks are logged yet.
@@ -12,6 +12,15 @@ _Last updated: 2026-12-30 (UTC)_
 - [x] 0.5 New session not needed: the key worked right away
 - [x] 0.6 `python check_setup.py` on 2026-12-30: NFL stats PASS, odds key PASS (500 credits left, 0 used), weather PASS, GitHub push PASS
 - [ ] Repository made private: owner said on 2026-12-30 they will do it later. Remind them before logging any picks.
+
+## 2026-12-31: "run this week" was asked in a regular Claude chat, not a Code session
+- No prices pulled, 0 credits used, no picks made or logged. That chat cannot reach api.the-odds-api.com or api.weather.gov, and the odds key only exists in the Code environment. NFL stats and GitHub push worked.
+- **Run it from the Code tab with this repository.** Tonight's game only (Ravens at Bengals, 8:15 PM ET): `python pull_props.py --go Ravens`, then `python run_week.py --pull` (8 credits). `run_week.py --props` pulls every game. All other games: Saturday, first kickoff 4:30 PM ET.
+- Starting QBs checked in the news on 2026-12-31:
+  - PIT Drew Allar, ARI Carson Beck, PHI Tanner McKee, NYG Jameis Winston, NO Spencer Rattler: named or confirmed by the team.
+  - NE Tommy DeVito expected, but limited Wednesday (chest). NYJ Geno Smith (knee) or Cade Klubnik: not settled. Check both again.
+- **Problem:** the schedule file still had the wrong QB for PIT (Howard), ARI (Slovis), PHI (Milton) and NYG (McCarthy, broken thumb), and the model uses that file. `predict_week.py` flagged the first three but NOT the Giants. Until the file updates, the model's totals for those four games are wrong (totals carry 14% weight, spreads 0%). Check this before trusting any total in those games.
+- Panthers are flagged as a team that may rest starters. The news says the coach is not planning to.
 
 ## Owner's choices
 - List A: no favorites heavier than -250.
