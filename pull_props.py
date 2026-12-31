@@ -34,18 +34,18 @@ def upcoming(filters=()):
     return games, int(float(reply.headers.get("x-requests-remaining", 0)))
 
 
-def pull(games, left, wanted=None):
+def pull(games, left, wanted=None, folder=FOLDER, books=BOOKS, markets=MARKETS):
     """wanted: {game id: [markets]} to pull less than everything."""
     now = datetime.now(timezone.utc).replace(microsecond=0)
-    path = new_file(FOLDER, now)
+    path, usual = new_file(folder, now), markets
     saved = {"pulled_at": now.isoformat(), "credits_left": left, "credits_used": 0, "games": []}
     for g in games:
-        markets = (wanted or {}).get(g["id"], MARKETS)
+        markets = (wanted or {}).get(g["id"], usual)
         if left - len(markets) < (0 if wanted else KEEP_CREDITS):
             print("Stopped early to protect the remaining credits.")
             break
         reply = requests.get(f"{URL}/{g['id']}/odds", timeout=60, params={
-            "bookmakers": ",".join(BOOKS), "markets": ",".join(markets), "oddsFormat": "american"})
+            "bookmakers": ",".join(books), "markets": ",".join(markets), "oddsFormat": "american"})
         if reply.status_code != 200:
             code = reply.json().get("error_code", "") if "json" in reply.headers.get("content-type", "") else ""
             print(f"  {g['away_team']} at {g['home_team']}: failed with code {reply.status_code} {code}")

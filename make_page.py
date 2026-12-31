@@ -12,7 +12,7 @@ from pathlib import Path
 from compare_prices import EASTERN, money
 from odds_math import implied, to_decimal
 from parlays import load_parlays, logged_picks, make, result
-from run_week import DRAFT, LIST_A_MIN_CHANCE
+from run_week import DRAFT, LIST_A_HEAVIEST, LIST_A_MIN_CHANCE
 from track import load_log
 
 PAGE = Path(__file__).parent / "page"
@@ -66,8 +66,9 @@ def facts(*pairs, extra=""):
 
 def single(p, notes, games):
     """One row. Tapping it opens the details."""
-    kind = "Player prop" if p["player"] else KINDS[p["kind"]]
+    kind = "Player prop" if p["player"] else ("Alternate " + KINDS[p["kind"]].lower() if p.get("alternate") else KINDS[p["kind"]])
     history = f"hit in {p['record'][0]} of {p['record'][1]} games" if p.get("record") else p.get("history") or ""
+    history = history[:1].lower() + history[1:]
     where = f"<small>{escape(p['game'])}, {clock(p['kickoff'])}</small>" if games > 1 else ""
     return (f'<details class="item"><summary class="row"><span class="name">{say(p["bet"], p["game"])}</span>{numbers(p)}<small>{kind}, {escape(history)}</small>{where}</summary>'
             f'<div class="more">{facts(("Worst price to take", money(p["worst_price"])), ("Fair price", money(p["fair_price"])), ("Edge", f"{p['edge']:+.1%}"), extra=" x")}{chart(p)}'
@@ -81,18 +82,36 @@ def parlay(p):
             f'<ul>{legs}</ul><p class="cap">Fair price {money(p["fair_price"])}. {"The single prices multiply to about" if p["same_game"] else "FanDuel should pay about"} {money(p["price"])}, edge {p["edge"]:+.1%}.</p></article>')
 
 
+def verdict(x):
+    if x["listed"]:
+        return '<span class="tag">Hot</span>' if x["pass"] is None else '<span class="tag">Best value</span>'
+    return "Good enough, but a likelier line in this game was picked" if x["pass"] is None else f"Pass: {escape(x['pass'])}"
+
+
+def line_row(x):
+    return (f'<div class="item row"><span class="name">{say(x["bet"], x["game"])}</span>{numbers(x)}'
+            f'<small>{escape(x["history"])}</small><small>{verdict(x)}</small></div>')
+
+
 def game_lines(lines):
     """Every spread, total and moneyline, grouped by game, each with its verdict."""
     out, games = "", list(dict.fromkeys(x["game"] for x in lines))
     for game in games:
-        mine = [x for x in lines if x["game"] == game]
+        mine = [x for x in lines if x["game"] == game and not x["alternate"]]
+        others = sorted((x for x in lines if x["game"] == game and x["alternate"]), key=lambda x: (not x["listed"], x["pass"] is not None, x["kind"], -x["win"]))
         rows = ""
         for kind, label in KINDS.items():
             both = sorted((x for x in mine if x["kind"] == kind), key=lambda x: -x["win"])
             for x in both:
-                verdict = '<span class="tag">Hot</span>' if x["pass"] is None else '<span class="tag">Best value</span>' if x["value"] else f"Pass: {escape(x['pass'])}"
-                rows += f'<div class="item row"><span class="name">{say(x["bet"], x["game"])}</span>{numbers(x)}<small>{escape(x["history"])}</small><small>{verdict}</small></div>'
+                rows += line_row(x)
         inside = f"{HEAD}{rows}"
+        if others:
+            good, bad = [x for x in others if x["listed"] or x["pass"] is None], [x for x in others if not x["listed"] and x["pass"]]
+            rows = lambda group: HEAD + "".join(map(line_row, group))
+            inside += (f'<div class="group"><h3>Alternate lines</h3><p class="lead">Only those the books put at {LIST_A_MIN_CHANCE:.0%} or better, no heavier than {LIST_A_HEAVIEST}. '
+                       f'The likeliest spread and total make the hot list.</p>{rows(good) if good else ""}</div>')
+            if bad:
+                inside += f'<details class="group"><summary class="fold">Show the {len(bad)} alternates that failed</summary>{rows(bad)}</details>'
         title = f"{escape(game)}, {clock(mine[0]['kickoff'])}"
         out += f'<div class="group"><h3>{title}</h3>{inside}</div>' if len(games) == 1 else f'<details class="item"><summary class="row"><h3 style="grid-column:1/5">{title}</h3></summary>{inside}</details>'
     return out
@@ -112,17 +131,18 @@ def record(picks, parlays):
             f'<p class="cap">{known} of the 100 picks with a closing price needed before this record means much.</p>')
 
 
-def build(picks, notes, log, parlay_log, lines=()):
+def build(picks, notes, log, parlay_log, lines=(), checked=0):
     hot = [p for p in picks if "A" in p["list"]]
     value = [p for p in picks if p["list"] == "B"]
     games = len({p["game"] for p in picks})
     made = make(picks)
     pulled, first = min((p["price_time"] for p in picks), default=""), min((p["kickoff"] for p in picks), default="")
-    status = (f'<p id="age" data-pulled="{pulled}" data-kickoff="{first}">FanDuel prices pulled {clock(pulled)}. Check the app before you bet.</p>' if picks else "")
+    newest = max((p["price_time"] for p in picks), default="")
+    status = (f'<p id="age" data-pulled="{pulled}" data-kickoff="{first}">FanDuel prices pulled {clock(pulled)}{"" if clock(newest) == clock(pulled) else f" to {clock(newest, day=False)}"}. Check the app before you bet.</p>' if picks else "")
     cost = sum(p["edge"] for p in hot) / len(hot) if hot else 0
     nothing = '<p class="lead">None this week. Nothing passed.</p>'
     table = lambda group: HEAD + "".join(single(p, notes, games) for p in group) if group else nothing
-    passed = sum(x["pass"] is None or x["value"] for x in lines)
+    passed = sum(x["listed"] for x in lines)
     tabs = [("bets", "Bets"), ("parlays", "Parlays"), ("lines", "Game lines"), ("news", "News"), ("record", "Record")]
     links = "".join(f'<a href="#{i}">{name}</a>' for i, name in tabs)
     news = "".join(f"<li>{escape(n)}</li>" for n in notes.get("news", []))
@@ -138,7 +158,7 @@ def build(picks, notes, log, parlay_log, lines=()):
 <section id="bets"><h2>Hot single bets</h2><p class="lead">Likeliest first. Books is the chance other sportsbooks' prices imply. Model is my own stats model. Tap a bet for the details.</p><div class="group">{table(hot)}</div>
 <div class="group"><h2>Best value</h2><p class="lead">Less likely to hit, but FanDuel pays more than the bet looks worth.</p><div class="group">{table(value)}</div></div></section>
 <section id="parlays"><h2>Hot parlays</h2><p class="lead">Built only from the bets on this page.{" FanDuel sets its own price for same-game parlays and I can't see it, so compare it with the price limit on each one." if any(p["same_game"] for p in made) else ""}</p>{"".join(map(parlay, made)) or nothing}</section>
-<section id="lines"><h2>Spreads, totals and moneylines</h2><p class="lead">All {len(lines)} checked, {passed or "none"} passed. Books set spreads and totals so each side is close to a coin flip, so they rarely reach the {LIST_A_MIN_CHANCE:.0%} a hot bet needs.</p>{game_lines(lines)}</section>
+<section id="lines"><h2>Spreads, totals and moneylines</h2><p class="lead">{checked} checked, {passed or "none"} made a list. Standard spreads and totals are set close to a coin flip, so it is usually an alternate line that reaches the {LIST_A_MIN_CHANCE:.0%} a hot bet needs.</p>{game_lines(lines)}</section>
 <section id="news"><h2>News check</h2><ul class="news">{news or "<li>Nothing noted.</li>"}</ul></section>
 <section id="record"><h2>The record so far</h2><p class="lead">This method is not proven yet. {f"The hot singles are priced {abs(cost):.1%} {'worse' if cost < 0 else 'better'} than fair on average, so {'they could win more often than they lose and still lose a little money.' if cost < 0 else 'they should come out slightly ahead if the estimates hold.'}" if hot else ""} Every pick is logged before kickoff.</p>{record(log, parlay_log)}</section>
 </div></main>
@@ -147,12 +167,13 @@ const show=()=>{{const id=parts.some(s=>'#'+s.id===location.hash)?location.hash:
 for(const a of links)a.hash===id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}};
 for(const a of links)a.addEventListener('click',()=>scrollTo(0,0));addEventListener('hashchange',show);show();
 const e=document.getElementById('age');if(e){{const base=e.textContent,tell=()=>{{const now=Date.now(),h=Math.floor((now-new Date(e.dataset.pulled))/36e5);
-e.textContent=now>new Date(e.dataset.kickoff)?'The first of these games has started, so these prices are gone.':h>=1?base.replace('. Check',', '+h+(h>1?' hours':' hour')+' ago. These may have changed, so check'):base}};tell();setInterval(tell,6e4)}}}}</script>
+e.textContent=now>new Date(e.dataset.kickoff)?'The first of these games has started, so these prices are gone.':h>=1?base.replace('. Check',', up to '+h+(h>1?' hours':' hour')+' ago. These may have changed, so check'):base}};tell();setInterval(tell,6e4)}}}}</script>
 </body></html>
 """
 
 
 if __name__ == "__main__":
-    text = build(logged_picks(), json.loads((PAGE / "notes.json").read_text()), load_log(), load_parlays(), json.loads(DRAFT.read_text())["lines"])
+    draft = json.loads(DRAFT.read_text())
+    text = build(logged_picks(), json.loads((PAGE / "notes.json").read_text()), load_log(), load_parlays(), draft["lines"], draft["lines_checked"])
     (PAGE / "index.html").write_text(text)
     print(f"Saved page/index.html ({len(text) // 1024} KB)")

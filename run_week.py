@@ -3,6 +3,7 @@
 Run:  python run_week.py                 (uses saved prices, spends nothing)
       python run_week.py --pull          (pulls game lines first: 3 credits)
       python run_week.py --pull --props  (also pulls props: 5 credits a game)
+      python run_week.py --alternates    (also pulls alternate spreads and totals: 2 credits a game)
       python run_week.py --only Ravens   (one game: any part of a team name)
 Then: python track.py log                (logs the picks; see track.py)
 """
@@ -14,6 +15,7 @@ from pathlib import Path
 import nflreadpy as nfl
 import polars as pl
 
+import alternates
 import pull_odds
 import pull_props
 from compare_prices import MIN_EDGE as GAME_EDGE, OLD_AFTER_HOURS, compare, eastern, is_flagged, model_inputs, money, parse
@@ -75,23 +77,29 @@ def season_stats():
 
 
 def team_results():
-    """{full team name: [(won, covered, went over)] for each game this season}. None means a push or tie."""
+    """{full team name: [(won, covered, went over, margin, total)] for each game this season}. None means a push or tie."""
     games = load("schedules").filter((pl.col("season") == current_season()) & (pl.col("game_type") == "REG") & pl.col("result").is_not_null())
     names = dict(nfl.load_teams().select("team_abbr", "team_name").iter_rows())
     sign, found = lambda gap: None if gap == 0 else gap > 0, {}
     for g in games.iter_rows(named=True):
         over = sign(g["total"] - g["total_line"])
         for team, side in ((g["home_team"], 1), (g["away_team"], -1)):
-            found.setdefault(names[team], []).append((sign(side * g["result"]), sign(side * (g["result"] - g["spread_line"])), over))
+            found.setdefault(names[team], []).append((sign(side * g["result"]), sign(side * (g["result"] - g["spread_line"])), over, side * g["result"], g["total"]))
     return found
 
 
 def game_history(b, teams):
     """How this kind of bet has done for the team, or for both teams' games, this season."""
+    if b.get("alternate") and b["kind"] == "spreads":  # against this line itself, not the line on the day
+        margins = [r[3] for r in teams.get((b["home"], b["away"])[b["side"]], [])]
+        return f"Would have hit in {sum(m > (b['line'], -b['line'])[b['side']] for m in margins)} of {len(margins)} this season"
+    if b.get("alternate"):
+        parts = [f"{sum((r[4] > b['line']) == (b['side'] == 0) for r in teams.get(t, []))} of {len(teams.get(t, []))} {t.split()[-1]} games" for t in (b["away"], b["home"])]
+        return f"Would have hit in {' and '.join(parts)}"
     if b["kind"] == "totals":
         want, parts = b["side"] == 0, []
         for team in (b["away"], b["home"]):
-            overs = [over for _, _, over in teams.get(team, []) if over is not None]
+            overs = [r[2] for r in teams.get(team, []) if r[2] is not None]
             parts.append(f"{sum(o == want for o in overs)} of {len(overs)} {team.split()[-1]} games")
         return f"{('Over', 'Under')[b['side']]} hit in {' and '.join(parts)}"
     column, word = (0, "Won") if b["kind"] == "h2h" else (1, "Covered in")
@@ -99,22 +107,28 @@ def game_history(b, teams):
     return f"{word} {sum(results)} of {len(results)} this season"
 
 
+def short_of(chance):
+    """54.8% would round up to the 55% limit it missed, so show the decimal then."""
+    return f"{chance:.1%}" if f"{chance:.0%}" == f"{LIST_A_MIN_CHANCE:.0%}" else f"{chance:.0%}"
+
+
 def why_not(b):
     """The first List A rule a game bet fails, in plain words, or None if it passes them all."""
     if b["win"] < LIST_A_MIN_CHANCE:
-        return f"the books only give it {b['win']:.0%}"
+        return f"the books only give it {short_of(b['win'])}"
     if b["model_win"] is None or b["model_win"] < LIST_A_MIN_CHANCE:
-        return "no model number" if b["model_win"] is None else f"my model only gives it {b['model_win']:.0%}"
+        return "no model number" if b["model_win"] is None else f"my model only gives it {short_of(b['model_win'])}"
     if b["price"] < LIST_A_HEAVIEST:
         return f"heavier than your {LIST_A_HEAVIEST} limit"
     if b["edge"] < -LIST_A_MAX_COST:
-        return f"overpriced by {-b['edge']:.0%}"
+        return f"more than {LIST_A_MAX_COST:.0%} overpriced"
     return None if b["trusted"] else "too few sharp books to compare"
 
 
 def hit_chance(b):
-    """The average of what the books say and what my stats model says."""
-    return (b["win"] + b["model_win"]) / 2
+    """What bets are ranked by. Props: the average of the books and my stats model. Spreads, totals and
+    moneylines: the books alone, because the game model has not beaten them in testing."""
+    return (b["win"] + b["model_win"]) / 2 if b["player"] else b["win"]
 
 
 def likely(b):
@@ -160,7 +174,7 @@ def block(b, number, warnings, now):
     age = (now - b["price_time"]).total_seconds() / 3600
     model = "no projection" if b["model_win"] is None else f"{b['model_win']:.0%}"
     record = [f"- This season: would have hit in {b['record'][0]} of {b['record'][1]} games"] if b.get("record") and b["record"][1] else []
-    record += [f"- This season: {b['history']}"] if b.get("history") else []
+    record += [f"- History: {b['history'][0].lower() + b['history'][1:]}"] if b.get("history") else []
     return [f"**{number}. {b['bet']} ({money(b['price'])})**", f"{b['game']}, {eastern(b['kickoff'])}",
             f"- Win chance: {b['win']:.0%} from the books, {model} from my stats model", *record,
             f"- Fair price: {money(b['fair_price'])}", f"- Edge: {b['edge']:+.1%}",
@@ -182,6 +196,7 @@ def build(now=None, only=None):
     models, warnings = model_inputs()
     general = warnings.pop(None, [])
     bets = [tidy_game_bet(b) | {"model_win": model_chance(b, models)} for b in compare(pull, models)]
+    bets += [b | {"model_win": model_chance(b, models)} for b in alternates.all_alternates()]
     games = latest_games()
     if games:
         model, view, notes = model_views(games)
@@ -227,27 +242,34 @@ def build(now=None, only=None):
             keep = ("event", "game", "home", "away", "kind", "bet", "player", "side", "line", "price", "fair_price", "win", "edge", "worst_price", "model_win")
             draft.append({"number": number, "list": name, "kickoff": b["kickoff"].isoformat(), "price_time": b["price_time"].isoformat(),
                           "why": b["note"].split(". Only one")[0], "risk": risks(b, warnings), "record": b.get("record"),
-                          "season": b.get("season"), "history": b.get("history"), **{k: b[k] for k in keep}})
+                          "season": b.get("season"), "alternate": b.get("alternate", False), "history": b.get("history"), **{k: b[k] for k in keep}})
         if not picks:
             text += [empty, ""]
     resting = [t for t, r in flags.items() if "rest starters" in r]
     text += ["## Check before betting", ""]
     text += [f"- May rest starters: {', '.join(resting)}"] if resting else []
     text += [f"- {n}" for n in general] + [f"- Credits left: {credits_left(pull)}"]
+    chosen = {(d["event"], d["bet"]) for d in draft}
+    # every main line, and the alternates likely enough and light enough to be worth showing
     lines = [{k: b[k] for k in ("event", "game", "kind", "side", "bet", "price", "win", "model_win", "edge", "history")}
-             | {"kickoff": b["kickoff"].isoformat(), "pass": why_not(b), "value": b["flag"]} for b in bets if not b["player"]]
-    text += ["", "## Spreads, totals and moneylines", "", f"All {len(lines)} checked. " + (
-        "None made a list." if not any(d["player"] is None for d in draft) else "The ones that passed are listed above.")]
+             | {"kickoff": b["kickoff"].isoformat(), "pass": why_not(b), "value": b["flag"], "alternate": b.get("alternate", False),
+                "listed": (b["event"], b["bet"]) in chosen}
+             for b in bets if not b["player"] and (not b.get("alternate") or (b["win"] >= LIST_A_MIN_CHANCE and (b["price"] > 0 or b["price"] >= LIST_A_HEAVIEST)))]
+    checked = sum(b["player"] is None for b in bets)
+    text += ["", "## Spreads, totals and moneylines", "", f"All {checked} checked, alternates included. " + (
+        "None made a list." if not any(d["player"] is None for d in draft) else "The ones that made a list are above.")]
     if only:
         text += [f"- {x['bet']} ({money(x['price'])}): books {x['win']:.0%}, my model {x['model_win']:.0%}. {x['history']}. "
-                 + (f"Pass, {x['pass']}." if x["pass"] else "Passes List A.") for x in lines]
-    DRAFT.write_text(json.dumps({"made_at": now.isoformat(), "picks": draft, "lines": lines}, indent=1))
+                 + (f"Pass, {x['pass']}." if x["pass"] else "On List A." if x["listed"] else "Good enough, but a likelier line in this game was picked.") for x in lines]
+    DRAFT.write_text(json.dumps({"made_at": now.isoformat(), "picks": draft, "lines": lines, "lines_checked": checked}, indent=1))
     return "\n".join(text) + "\n"
 
 
 if __name__ == "__main__":
     if "--pull" in sys.argv:
         pull_odds.pull()
+    if "--alternates" in sys.argv:
+        alternates.pull()
     if "--props" in sys.argv:
         games, left = pull_props.upcoming()
         print(f"Props: {len(games)} games, at most {len(games) * len(pull_props.MARKETS)} credits. Credits left: {left}")

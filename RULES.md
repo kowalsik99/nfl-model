@@ -124,9 +124,9 @@ A bet makes List A only if all of these hold:
 - The player's season backs it: the bet would have hit in at least 55% of his games, over 8 or more games. Spreads, totals and moneylines have no player record, so they need only the first two.
 - The price is no heavier than -250 (owner's choice) and no more than 5% worse than fair.
 - Game lines need at least two sharp books including Pinnacle to compare with. They do not have to beat Pinnacle's price: that is a List B rule. (Fixed later on 2026-12-31. The first version applied it here by mistake, which shut out every moneyline. No pick was affected. In that day's prices, 6 moneylines from other week 17 games would have qualified.)
-- Main spreads and totals are set near a coin flip, so they can almost never reach 55%. In practice List A will be moneylines and props. Alternate spreads and totals could reach it, but they are not pulled yet.
+- Main spreads and totals are set near a coin flip, so they can almost never reach 55%. In practice List A will be moneylines and props. Alternate spreads and totals can, see below.
 
-Ranked by the average of the books' chance and the model's chance.
+Props are ranked by the average of the books' chance and the model's chance. Spreads, totals and moneylines are ranked by the books' chance alone, because the game model did not beat the market in testing.
 
 What the test showed (`backtest_history.py`, about 60,000 past bets at made-up lines, 2022 through week 16 of 2026):
 - Bets the model put at 55-75% were said to hit 64.4% and hit 63.9%.
@@ -136,9 +136,19 @@ What the test showed (`backtest_history.py`, about 60,000 past bets at made-up l
 # Hot parlay rules, written 2026-12-31 before any result
 
 - Legs come only from that week's logged picks, never two on the same player.
-- Two-leg and three-leg: the likeliest combination from the top eight of List A. Long shot: the best-value List B bet plus the two likeliest from List A.
+- Two-leg and three-leg: the likeliest combination from the top eight of List A. Long shot: the best-value List B bet plus the two List A bets that give the best price for the risk.
 - Legs from different games come first when there are any.
 - Average cost allowed: 2.5% a leg, so 5% for two legs and 7.5% for three.
-- The chance uses the books' numbers and treats legs as unrelated. On about 57,000 same-game pairs of catch bets (2022 through week 16 of 2026) that was right to within about a point. Yards, touchdowns and sides were not checked.
+- The chance uses the books' numbers and treats legs as unrelated. On about 57,000 same-game pairs of catch bets (2022 through week 16 of 2026) that was right to within about a point. The same held for a catch under with an alternate game under (11,592 pairs, both hit 40.6%, 39.0% if unrelated) and for an underdog with an under (1,379 games, 40.9% against 41.6%). Yards and touchdowns were not checked.
 - FanDuel's own same-game parlay price is not in the odds feed. The price shown is the single prices multiplied, so parlays are tracked as hit or miss only, never as profit.
 - Parlays multiply FanDuel's cut. They are here because the owner asked for them, not because they are better bets.
+- Changed the same day: the first version ranked game lines with the model included and built the long shot from the likeliest legs. Parlays logged under that version stay in the log.
+
+# Alternate spreads and totals, written 2026-12-31 before any result
+
+- The books' chance comes only from other books posting both sides of the exact same line, vig removed. It needs at least 3 of them, including at least one of Pinnacle, Novig, ProphetX or BetOnline. Weights are the prop weights.
+- They follow the List A rules above (books 55%, model 55%, no heavier than -250, no more than 5% overpriced), and at most one side bet and one total per game.
+- List B needs an edge of 3% or more, like props.
+- A team's season record at that line is shown but not used. In the test it made no reliable difference.
+
+What the test showed (`backtest_alternates.py`, 1,379 games, 2022 through week 16 of 2026): lines said to hit 65.0% hit 66.7% for spreads and 65.9% for totals, margin of error 1.8%. So the chances are honest. **That does not show the bets make money:** FanDuel charges more for alternates, usually 4% to 6% on this first pull, and past alternate prices are not free.

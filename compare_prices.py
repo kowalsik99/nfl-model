@@ -93,6 +93,18 @@ def fair_view(book, kind, game, pulled):
 SHAPE = {"spreads": "spread", "totals": "total"}
 
 
+KINDS_SHORT = {"spreads": "spread", "totals": "total", "h2h": "moneyline"}
+
+
+def line_name(kind, side, line, game):
+    """The bet as FanDuel shows it. `line` is what the home margin or the total must beat."""
+    if kind == "totals":
+        return f"{('Over', 'Under')[side]} {line:g}"
+    team = game["home_team"] if side == 0 else game["away_team"]
+    points = -line if side == 0 else line
+    return f"{team} moneyline" if kind == "h2h" else f"{team} {points:+g}".replace("+0", "PK")
+
+
 def outcome_chances(view, line, kind):
     """(first side wins, push, second side wins) at FanDuel's line."""
     return (view, 0.0, 1 - view) if kind == "h2h" else chances(view, line, SHAPE[kind])
@@ -137,12 +149,7 @@ def compare(pull, models=None):
                 for k, v in views.items():
                     a, _, b = outcome_chances(v, line, kind)
                     each[k] = edge(a, b, price) if side == 0 else edge(b, a, price)
-                if kind == "totals":
-                    name = f"{('Over', 'Under')[side]} {line:g}"
-                else:
-                    team = game["home_team"] if side == 0 else game["away_team"]
-                    points = -line if side == 0 else line
-                    name = f"{team} moneyline" if kind == "h2h" else f"{team} {points:+g}".replace("+0", "PK")
+                name = line_name(kind, side, line, game)
                 bets.append({
                     "game": f"{game['away_team']} at {game['home_team']}", "kickoff": kickoff,
                     "event": game.get("id"), "home": game["home_team"], "away": game["away_team"],

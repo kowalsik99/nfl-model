@@ -36,6 +36,13 @@ def test_never_two_bets_on_the_same_player():
     assert {x["bet"] for x in shot["legs"]} == {"a over", "b", "c"}
 
 
+def test_long_shot_goes_for_the_best_price():
+    long = leg("z", win=0.2, price=450, list="B")
+    cheap = [leg("c", win=0.60, price=-145), leg("d", win=0.60, price=-145)]
+    found = make([leg("a", win=0.66, price=-215), leg("b", win=0.65, price=-210), *cheap, long])
+    assert {x["bet"] for x in next(p for p in found if p["name"] == "Long shot")["legs"]} == {"z", "c", "d"}
+
+
 def test_log_and_result(tmp_path):
     path, legs = tmp_path / "parlays.csv", [leg("a"), leg("b")]
     made = [combine("Two-leg", legs)]

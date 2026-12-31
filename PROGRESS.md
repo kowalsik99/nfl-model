@@ -15,7 +15,7 @@ _Last updated: 2026-12-31 (UTC)_
 
 ## 2026-12-31: ran tonight's game only (Ravens at Bengals)
 - Pulled 12:30 PM ET, 8 credits, 471 left. Naming books made game lines cost 3 credits, as hoped.
-- 101 FanDuel bets checked. List B: Joe Burrow anytime touchdown +490, edge +3.1%. List A, after the rule change: Flowers under 6.5 catches, Sample under 1.5, Meyers over 0.5, Andrews under 3.5. All five logged as paper picks.
+- 101 FanDuel bets checked. List B: Joe Burrow anytime touchdown +490, edge +3.1%. List A, after the rule change: Flowers under 6.5 catches, Sample under 1.5, Meyers over 0.5, Andrews under 3.5. Later the same day alternates added Ravens +15.5 and Under 57.5. All seven logged as paper picks.
 - Added `run_week.py --only Ravens` to report on one game.
 - **The Burrow edge is weak.** Pinnacle posted both yes and no on touchdowns this time, and the rules ignore it. Our usual vig removal on Pinnacle says the bet is bad (-12%). Ask the owner whether to add Pinnacle to the touchdown rule for future picks. Do not change the logged pick.
 - To do: closing price (`python pull_props.py --closing`, about 1 credit, only works after 5:15 PM ET and before 8:15 PM ET), then `python track.py grade` once stats post.
@@ -35,7 +35,7 @@ _Last updated: 2026-12-31 (UTC)_
 - 2026-12-31: wants bets picked by their chance of hitting, from history, weather, stats and so on, not mainly by price. List A was rebuilt for this (see RULES.md). Lead with List A in the report. List B stays as the value list.
 - 2026-12-31: asked for a private, shareable web page with "Hot" single bets and "Hot" parlays. Built with `make_page.py` and published as a claude.ai artifact titled "Hot NFL bets". Only the owner can share it, from its Share menu. Its link is left out of this public repository: find it with list_artifacts.
 - 2026-12-31: wants spreads, totals and moneylines covered, not only props, and an organized page. The page now has tabs (Bets, Parlays, Game lines, News, Record), and Game lines shows every one checked with the reason it passed or failed.
-- Idea offered, waiting for an answer: pull alternate spreads and totals (about 2 credits a game) so those markets can reach the hot list.
+- 2026-12-31: approved alternate spreads and totals. Built in `alternates.py` (2 credits a game). First pull: Ravens at Bengals, 1:55 PM ET, 469 credits left.
 
 ## Step 1: what was built
 - `pull_odds.py` saves every pull in `data/odds/game_lines` (6 credits). It refuses a second pull within 12 hours unless given `--force`.
@@ -66,7 +66,7 @@ _Last updated: 2026-12-31 (UTC)_
 
 ## Credit budget (500 a month)
 - Naming 10 books costs the same as one region, so game lines cost 3 credits a pull. Confirmed 2026-12-31.
-- Game lines daily: about 90 a month. Props weekly: 5 credits a game, about 340 a month. Together about 430.
+- Game lines daily: about 90 a month. Props weekly: 5 credits a game, about 340 a month. Together about 430. Alternates add 2 a game, about 140 a month, which is over 500 in a full month. It fits for the rest of this season (469 left on 2026-12-31, and about 320 needed through the Super Bowl for one pull of everything a week). For next season, pull alternates for fewer games.
 - Unknown: which day the 500 credits reset.
 
 **Repository privacy:** settled 2026-12-31. The owner is fine with the repository being public, including prices and picks.
@@ -83,7 +83,7 @@ _Last updated: 2026-12-31 (UTC)_
 ## When the owner says "run this week"
 1. `pip install -r requirements.txt`, then `python check_setup.py`
 2. `python track.py grade` to grade last week's picks
-3. Tell the owner the expected cost, then `python run_week.py --pull --props` (3 credits plus 5 a game). Leave out `--props` if props were already pulled this week.
+3. Tell the owner the expected cost, then `python run_week.py --pull --props --alternates` (3 credits plus 7 a game). Leave out `--props` or `--alternates` if already pulled that day.
 4. Search the news for every pick: injuries, starting QB, players being rested. Also settle any QB listed as not confirmed. Tell the owner what could not be confirmed.
 5. Give the picks in chat, phone friendly, with every field CLAUDE.md asks for
 6. `python track.py log` (use `--skip 2,3` to leave out picks the news ruled out, and tell the owner), then `python parlays.py log`

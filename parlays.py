@@ -37,13 +37,17 @@ def combine(name, legs):
             "same_game": len({p["game"] for p in legs}) < len(legs), "kickoff": min(p["kickoff"] for p in legs)}
 
 
-def best(name, choices, size, always=()):
-    """The likeliest combination that is not too overpriced. Legs from different games win out when there are any."""
+def likeliest(o):
+    return prod(hit_chance(p) for p in o["legs"])
+
+
+def best(name, choices, size, always=(), score=likeliest):
+    """The top combination that is not too overpriced. Legs from different games win out when there are any."""
     options = [combine(name, list(always) + list(c)) for c in combinations(choices, size)
                if len({topic(p) for p in (*always, *c)}) == size + len(always)]
     options = [o for o in options if o["edge"] >= -MAX_COST_PER_LEG * len(o["legs"])]
     options = [o for o in options if not o["same_game"]] or options
-    return max(options, key=lambda o: prod(hit_chance(p) for p in o["legs"]), default=None)
+    return max(options, key=score, default=None)
 
 
 def make(picks):
@@ -51,7 +55,7 @@ def make(picks):
     value = [p for p in picks if p["list"] == "B" and p["price"] > 0 and p["model_win"] is not None]
     found = [best("Two-leg", likely, 2), best("Three-leg", likely, 3)]
     if value:
-        found.append(best("Long shot", likely, 2, always=[max(value, key=lambda p: p["edge"])]))
+        found.append(best("Long shot", likely, 2, always=[max(value, key=lambda p: p["edge"])], score=lambda o: o["edge"]))
     return [f for f in found if f]
 
 

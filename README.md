@@ -7,7 +7,7 @@ A personal NFL betting model. It looks for bets where FanDuel's price is better 
 The odds key is saved as a network secret for api.the-odds-api.com (header `x-api-key`) in the Claude cloud environment, so it is never in this code.
 
 ## Every week
-1. `python run_week.py --pull --props`: pull prices and make List A and List B (3 credits plus 5 a game). Add `--only Ravens` for one game
+1. `python run_week.py --pull --props`: pull prices and make List A and List B (3 credits plus 5 a game). Add `--alternates` for alternate spreads and totals (2 more a game) and `--only Ravens` for one game
 2. `python track.py log`: log the picks before kickoff
 3. `python parlays.py log`: build and log the hot parlays
 4. `python make_page.py`: build the web page
@@ -20,6 +20,8 @@ The odds key is saved as a network secret for api.the-odds-api.com (header `x-ap
 4. `python compare_props.py`: compare FanDuel's props with the other books (free)
 
 `python predict_week.py` shows the model's numbers for this week. `python backtest.py final` reruns the test on past seasons. `python backtest_props.py final` does the same for player projections, and `python replay_props.py` checks that the live version matches.
+
+`python backtest_alternates.py` checks the chances on alternate spreads and totals.
 
 `python backtest_history.py` checks whether a player's season record adds anything to the model.
 

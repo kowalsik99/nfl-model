@@ -187,10 +187,10 @@ def model_views(pulls):
     return model, view, notes
 
 
-def latest_games():
+def latest_games(folder=FOLDER):
     """The newest saved prices for each game that has not kicked off."""
     newest, now = {}, datetime.now(timezone.utc)
-    for path in sorted(FOLDER.glob("*.json.gz")):
+    for path in sorted(folder.glob("*.json.gz")):
         pull = read(path)
         for g in pull["games"]:
             g.setdefault("pulled_at", pull["pulled_at"])
