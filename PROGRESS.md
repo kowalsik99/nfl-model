@@ -33,7 +33,7 @@ _Last updated: 2026-12-31 (UTC)_
 ## Owner's choices
 - List A: no favorites heavier than -250.
 - 2026-12-31: wants bets picked by their chance of hitting, from history, weather, stats and so on, not mainly by price. List A was rebuilt for this (see RULES.md). Lead with List A in the report. List B stays as the value list.
-- 2026-12-31: asked whether to build an app. Suggested a simple private page. Waiting for an answer.
+- 2026-12-31: asked for a private, shareable web page with "Hot" single bets and "Hot" parlays. Built with `make_page.py` and published as a claude.ai artifact titled "Hot NFL bets". Only the owner can share it, from its Share menu. Its link is left out of this public repository: find it with list_artifacts.
 
 ## Step 1: what was built
 - `pull_odds.py` saves every pull in `data/odds/game_lines` (6 credits). It refuses a second pull within 12 hours unless given `--force`.
@@ -84,8 +84,9 @@ _Last updated: 2026-12-31 (UTC)_
 3. Tell the owner the expected cost, then `python run_week.py --pull --props` (3 credits plus 5 a game). Leave out `--props` if props were already pulled this week.
 4. Search the news for every pick: injuries, starting QB, players being rested. Also settle any QB listed as not confirmed. Tell the owner what could not be confirmed.
 5. Give the picks in chat, phone friendly, with every field CLAUDE.md asks for
-6. `python track.py log` (use `--skip 2,3` to leave out picks the news ruled out, and tell the owner)
-7. Commit and push to main, update this file
+6. `python track.py log` (use `--skip 2,3` to leave out picks the news ruled out, and tell the owner), then `python parlays.py log`
+7. Rewrite `page/notes.json` by hand (headline, news, risks), run `python make_page.py`, and republish page/index.html to the same "Hot NFL bets" artifact. Also republish after grading, so the record updates.
+8. Commit and push to main, update this file
 - Before a game with a logged prop: `python pull_props.py --closing` saves closing prices (about 1 credit a pick). It only works if a session is running then. A scheduled task could do it, but offer that to the owner first.
 
 ## Start of every session

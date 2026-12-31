@@ -1,11 +1,75 @@
 {
- "made_at": "2026-12-31T18:38:55.847999+00:00",
+ "made_at": "2026-12-31T18:46:15.144277+00:00",
  "picks": [
   {
    "number": 1,
    "list": "A",
    "kickoff": "2027-01-01T01:16:00+00:00",
    "price_time": "2026-12-31T17:30:03+00:00",
+   "why": "other books imply 5.9, my model projects 5.8",
+   "risk": "BAL looks out of the playoffs, may play younger players; a smaller role or an injury",
+   "record": [
+    10,
+    14
+   ],
+   "season": [
+    [
+     1,
+     5
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     4,
+     8
+    ],
+    [
+     5,
+     8
+    ],
+    [
+     6,
+     6
+    ],
+    [
+     7,
+     8
+    ],
+    [
+     8,
+     0
+    ],
+    [
+     9,
+     3
+    ],
+    [
+     10,
+     6
+    ],
+    [
+     11,
+     8
+    ],
+    [
+     12,
+     5
+    ],
+    [
+     14,
+     4
+    ],
+    [
+     15,
+     6
+    ],
+    [
+     16,
+     5
+    ]
+   ],
    "event": "be268ce293cf4fad1c0c867a3ca4c257",
    "game": "Baltimore Ravens at Cincinnati Bengals",
    "home": "Cincinnati Bengals",
@@ -17,16 +81,84 @@
    "line": 6.5,
    "price": -160,
    "fair_price": -156,
-   "win": 0.6097132073440285,
-   "edge": -0.00921603806595378,
+   "win": 0.609713207344022,
+   "edge": -0.009216038065964216,
    "worst_price": -179,
-   "model_win": 0.6173709735709471
+   "model_win": 0.6173709735709153
   },
   {
    "number": 2,
    "list": "A",
    "kickoff": "2027-01-01T01:16:00+00:00",
    "price_time": "2026-12-31T17:30:03+00:00",
+   "why": "other books imply 1.6, my model projects 1.4",
+   "risk": "BAL looks out of the playoffs, may play younger players; a smaller role or an injury",
+   "record": [
+    10,
+    15
+   ],
+   "season": [
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     5,
+     1
+    ],
+    [
+     7,
+     2
+    ],
+    [
+     8,
+     0
+    ],
+    [
+     9,
+     0
+    ],
+    [
+     10,
+     3
+    ],
+    [
+     11,
+     1
+    ],
+    [
+     12,
+     1
+    ],
+    [
+     13,
+     2
+    ],
+    [
+     14,
+     0
+    ],
+    [
+     15,
+     1
+    ],
+    [
+     16,
+     2
+    ]
+   ],
    "event": "be268ce293cf4fad1c0c867a3ca4c257",
    "game": "Baltimore Ravens at Cincinnati Bengals",
    "home": "Cincinnati Bengals",
@@ -38,16 +170,84 @@
    "line": 1.5,
    "price": -140,
    "fair_price": -137,
-   "win": 0.578815235572608,
-   "edge": -0.007745310446957754,
+   "win": 0.57881523557261,
+   "edge": -0.007745310446954146,
    "worst_price": -155,
-   "model_win": 0.6460299237917969
+   "model_win": 0.6460299237917903
   },
   {
    "number": 3,
    "list": "A",
    "kickoff": "2027-01-01T01:16:00+00:00",
    "price_time": "2026-12-31T17:30:03+00:00",
+   "why": "other books imply 1.4, my model projects 1.2",
+   "risk": "BAL looks out of the playoffs, may play younger players; a smaller role or an injury; my model is lower (58%)",
+   "record": [
+    12,
+    15
+   ],
+   "season": [
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     7
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     7,
+     0
+    ],
+    [
+     8,
+     3
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     10,
+     2
+    ],
+    [
+     11,
+     1
+    ],
+    [
+     12,
+     1
+    ],
+    [
+     13,
+     1
+    ],
+    [
+     14,
+     0
+    ],
+    [
+     15,
+     1
+    ],
+    [
+     16,
+     1
+    ]
+   ],
    "event": "be268ce293cf4fad1c0c867a3ca4c257",
    "game": "Baltimore Ravens at Cincinnati Bengals",
    "home": "Cincinnati Bengals",
@@ -59,16 +259,84 @@
    "line": 0.5,
    "price": -188,
    "fair_price": -164,
-   "win": 0.6218080102439698,
-   "edge": -0.047443048136897314,
+   "win": 0.6218080102439716,
+   "edge": -0.047443048136894594,
    "worst_price": -189,
-   "model_win": 0.5833339370028718
+   "model_win": 0.5833339370028728
   },
   {
    "number": 4,
    "list": "A",
    "kickoff": "2027-01-01T01:16:00+00:00",
    "price_time": "2026-12-31T17:30:03+00:00",
+   "why": "other books imply 3.3, my model projects 3.1",
+   "risk": "BAL looks out of the playoffs, may play younger players; a smaller role or an injury",
+   "record": [
+    9,
+    15
+   ],
+   "season": [
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     5
+    ],
+    [
+     5,
+     4
+    ],
+    [
+     6,
+     1
+    ],
+    [
+     7,
+     3
+    ],
+    [
+     8,
+     3
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     10,
+     8
+    ],
+    [
+     11,
+     2
+    ],
+    [
+     12,
+     2
+    ],
+    [
+     14,
+     2
+    ],
+    [
+     15,
+     3
+    ],
+    [
+     16,
+     5
+    ]
+   ],
    "event": "be268ce293cf4fad1c0c867a3ca4c257",
    "game": "Baltimore Ravens at Cincinnati Bengals",
    "home": "Cincinnati Bengals",
@@ -80,16 +348,84 @@
    "line": 3.5,
    "price": -148,
    "fair_price": -136,
-   "win": 0.5754294382140567,
-   "edge": -0.03576688731698613,
+   "win": 0.5754294382140517,
+   "edge": -0.03576688731699451,
    "worst_price": -153,
-   "model_win": 0.6156282903687953
+   "model_win": 0.6156282903687438
   },
   {
    "number": 5,
    "list": "B",
    "kickoff": "2027-01-01T01:16:00+00:00",
    "price_time": "2026-12-31T17:30:03+00:00",
+   "why": "best other sportsbook price +450",
+   "risk": "BAL looks out of the playoffs, may play younger players; a smaller role or an injury",
+   "record": [
+    5,
+    15
+   ],
+   "season": [
+    [
+     1,
+     0
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     5,
+     0
+    ],
+    [
+     7,
+     0
+    ],
+    [
+     8,
+     1
+    ],
+    [
+     9,
+     1
+    ],
+    [
+     10,
+     0
+    ],
+    [
+     11,
+     0
+    ],
+    [
+     12,
+     1
+    ],
+    [
+     13,
+     0
+    ],
+    [
+     14,
+     1
+    ],
+    [
+     15,
+     0
+    ],
+    [
+     16,
+     0
+    ]
+   ],
    "event": "be268ce293cf4fad1c0c867a3ca4c257",
    "game": "Baltimore Ravens at Cincinnati Bengals",
    "home": "Cincinnati Bengals",
@@ -104,7 +440,7 @@
    "win": 0.17475637929238905,
    "edge": 0.03106263782509544,
    "worst_price": 481,
-   "model_win": 0.20081815152730134
+   "model_win": 0.2008181515272991
   }
  ]
 }

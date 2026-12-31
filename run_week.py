@@ -67,7 +67,8 @@ def season_stats():
     games = load("player_games").filter(pl.col("season") == current_season()).with_columns(td=pl.col("rushing_tds") + pl.col("receiving_tds"))
     found = {}
     for g in games.sort("week").iter_rows(named=True):
-        mine = found.setdefault(plain(g["name"]), {k: [] for k in columns})
+        mine = found.setdefault(plain(g["name"]), {k: [] for k in ("weeks", *columns)})
+        mine["weeks"].append(g["week"])
         for k, c in columns.items():
             mine[k].append(g[c])
     return found
@@ -160,6 +161,8 @@ def build(now=None, only=None):
     for b in bets:
         if b["player"]:
             b["record"] = season_record(b, played)
+            mine = played.get(plain(b["player"]), {})
+            b["season"] = list(zip(mine.get("weeks", []), mine.get(b["kind"], [])))
         if likely(b) and not b["flag"]:  # List A accepts a small cost, so its limit is looser than List B's
             b["worst_price"] = max(LIST_A_HEAVIEST, worst_price(b["win"], 1 - b["win"] - b.get("push", 0), -LIST_A_MAX_COST))
     list_a, list_b = make_lists(bets)
@@ -181,7 +184,8 @@ def build(now=None, only=None):
             text += block(b, number, warnings, now)
             keep = ("event", "game", "home", "away", "kind", "bet", "player", "side", "line", "price", "fair_price", "win", "edge", "worst_price", "model_win")
             draft.append({"number": number, "list": name, "kickoff": b["kickoff"].isoformat(), "price_time": b["price_time"].isoformat(),
-                          **{k: b[k] for k in keep}})
+                          "why": b["note"].split(". Only one")[0], "risk": risks(b, warnings), "record": b.get("record"),
+                          "season": b.get("season"), **{k: b[k] for k in keep}})
         if not picks:
             text += [empty, ""]
     resting = [t for t, r in flags.items() if "rest starters" in r]

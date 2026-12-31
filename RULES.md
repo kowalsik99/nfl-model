@@ -130,3 +130,13 @@ What the test showed (`backtest_history.py`, about 60,000 past bets at made-up l
 - Bets the model put at 55-75% were said to hit 64.4% and hit 63.9%.
 - When the season record agreed (55% or more), results matched the model. When it did not, they hit 2 to 3 points less than the model said.
 - **This does not show List A makes money.** The lines were made up, because past prop prices are not free. These bets are usually priced slightly worse than fair, so the honest expectation is many wins and a small loss over time until results show otherwise.
+
+# Hot parlay rules, written 2026-12-31 before any result
+
+- Legs come only from that week's logged picks, never two on the same player.
+- Two-leg and three-leg: the likeliest combination from the top eight of List A. Long shot: the best-value List B bet plus the two likeliest from List A.
+- Legs from different games come first when there are any.
+- Average cost allowed: 2.5% a leg, so 5% for two legs and 7.5% for three.
+- The chance uses the books' numbers and treats legs as unrelated. On about 57,000 same-game pairs of catch bets (2022 through week 16 of 2026) that was right to within about a point. Yards, touchdowns and sides were not checked.
+- FanDuel's own same-game parlay price is not in the odds feed. The price shown is the single prices multiplied, so parlays are tracked as hit or miss only, never as profit.
+- Parlays multiply FanDuel's cut. They are here because the owner asked for them, not because they are better bets.

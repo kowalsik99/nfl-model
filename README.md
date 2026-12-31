@@ -9,7 +9,9 @@ The odds key is saved as a network secret for api.the-odds-api.com (header `x-ap
 ## Every week
 1. `python run_week.py --pull --props`: pull prices and make List A and List B (3 credits plus 5 a game). Add `--only Ravens` for one game
 2. `python track.py log`: log the picks before kickoff
-3. `python track.py grade`: afterward, fill in results and closing prices and show the record
+3. `python parlays.py log`: build and log the hot parlays
+4. `python make_page.py`: build the web page
+5. `python track.py grade`: afterward, fill in results and closing prices and show the record
 
 ## The parts
 1. `python pull_odds.py`: pull and save live lines (3 credits)
